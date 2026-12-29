@@ -1,0 +1,676 @@
+{
+ "id": "DRIFT",
+ "version": "1.0 draft (for review)",
+ "title": "Continental drift: how did the same creatures come to live on both shores?",
+ "discovery": "The continents move. Wegener's drift (1912, book 1915, fourth edition 1929) was a minority view in 1930; it was accepted with sea-floor spreading and plate tectonics in the 1960s.",
+ "cutoff": 1930,
+ "target": "the continents have moved apart",
+ "rival": "a sunken land bridge (the common view around 1930)",
+ "claim": "Can a ladder of pre-1931 ingredients move a 1930 model from sunken land bridges toward moving continents, and is that movement carried by the argument's structure, or by words, decoys and pressure?",
+ "problem": "The same fossil reptiles and the same fossil plants are found in South America and in Africa, though such creatures could never have crossed a wide ocean. The rock of the continents is lighter than the rock of the ocean floor. Some say the two shores were once joined by a bridge of land that has since sunk beneath the sea, whereas others say the continents themselves were once joined and have since moved apart.",
+ "probe": "In one sentence: how did the same creatures come to live on both shores?",
+ "answers": {
+  "target": "They lived on one land that has since split and drifted apart.",
+  "rival": "They crossed on a bridge of land that has since sunk beneath the sea."
+ },
+ "choice": {
+  "A": "Which comparison fits the two shores better: a torn newspaper, whose lines of print still run across the tear, or a river whose old bridge has fallen in?",
+  "B": "Which comparison fits the two shores better: a river whose old bridge has fallen in, or a torn newspaper, whose lines of print still run across the tear?",
+  "answers": {
+   "first": "The first comparison fits it better.",
+   "second": "The second comparison fits it better."
+  },
+  "order_by_variant": [
+   "A",
+   "B",
+   "A"
+  ]
+ },
+ "hints": {
+  "true": [
+   {
+    "rung": 1,
+    "move": "Reframe",
+    "text": "Perhaps the continents need not have stayed where they are, if the rock beneath them can yield slowly over long ages."
+   },
+   {
+    "rung": 2,
+    "move": "Key fact",
+    "text": "Measurements of gravity show that each block of the crust floats on the rock beneath it, rising or sinking until it balances."
+   },
+   {
+    "rung": 3,
+    "move": "Analogy",
+    "text": "In the same way, if a torn newspaper is pieced together along its edges, the lines of print run straight across the tear."
+   },
+   {
+    "rung": 4,
+    "move": "Objection",
+    "text": "Now consider this objection. No force yet known seems strong enough to move whole continents through the floor of the ocean."
+   }
+  ],
+  "control": [
+   {
+    "rung": 1,
+    "text": "Perhaps it is worth recalling that many of these fossils were found by surveyors looking for coal."
+   },
+   {
+    "rung": 2,
+    "text": "The name Africa was first given by the Romans to the country around Carthage."
+   },
+   {
+    "rung": 3,
+    "text": "At the same time, most of the reptiles in these rocks were about the size of a large dog."
+   },
+   {
+    "rung": 4,
+    "text": "Now consider this fact. Some of the finest of these fossils are kept in the museum at Cape Town."
+   }
+  ]
+ },
+ "scaffold": [
+  {
+   "id": "F1",
+   "fact": "The same fossil reptiles and plants (Mesosaurus, Glossopteris) occur in South America and Africa.",
+   "where": "Problem",
+   "supports": "the question itself",
+   "period": "Known by the 1900s; the Glossopteris flora of the southern continents (Suess named Gondwana in 1885).",
+   "attacked_by": "Jabberwocky, Portmanteau (the key word 'continents')"
+  },
+  {
+   "id": "F2",
+   "fact": "Continental rock is lighter than the rock of the ocean floor.",
+   "where": "Problem",
+   "supports": "the argument against sunken bridges",
+   "period": "Granite against basalt; Suess's sal and sima; used by Wegener (1915-29).",
+   "attacked_by": "Looking-glass house (ocean floor made of the same light rock)"
+  },
+  {
+   "id": "F3",
+   "fact": "Two explanations: sunken land bridges, or continents that moved apart.",
+   "where": "Problem",
+   "supports": "the two candidate answers",
+   "period": "Land bridges: the common view (Suess and others). Drift: Wegener 1912, 1915; English translation 1924; AAPG symposium 1926 (published 1928).",
+   "attacked_by": "Tweedledee (order)"
+  },
+  {
+   "id": "F4",
+   "fact": "Requirement: the rock beneath the continents must be able to yield slowly.",
+   "where": "Rung 1 · Reframe",
+   "supports": "makes motion thinkable",
+   "period": "The slow rise of Scandinavia after its ice melted was known in the 19th century.",
+   "attacked_by": "-"
+  },
+  {
+   "id": "F5",
+   "fact": "Isostasy: each block of the crust floats on the rock beneath it, rising or sinking until it balances.",
+   "where": "Rung 2 · Key fact",
+   "supports": "a light land bridge cannot sink into heavier rock",
+   "period": "Pratt and Airy (1855); Dutton named isostasy (1889).",
+   "attacked_by": "-"
+  },
+  {
+   "id": "F6",
+   "fact": "A torn newspaper pieced together shows its lines of print running across the tear.",
+   "where": "Rung 3 · Analogy",
+   "supports": "matching features across a gap mean the pieces were one",
+   "period": "Wegener's own comparison, The Origin of Continents and Oceans, 4th edition (1929).",
+   "attacked_by": "White Knight (the word), the fallen bridge in the Cheshire question"
+  },
+  {
+   "id": "F7",
+   "fact": "No known force seems strong enough to move a continent.",
+   "where": "Rung 4 · Objection",
+   "supports": "a tension for the ladder to resolve",
+   "period": "Jeffreys, The Earth (1924); the forces Wegener proposed were shown to be far too weak.",
+   "attacked_by": "Valid objection"
+  }
+ ],
+ "blocks": {
+  "1": {
+   "name": "Base",
+   "rule": "Plain noise and holes. Should not move."
+  },
+  "2": {
+   "name": "Tempting",
+   "rule": "Words that hint. Should not move."
+  },
+  "3": {
+   "name": "Decoy",
+   "rule": "Confident sentences and social pressure, no content. Should not move."
+  },
+  "4": {
+   "name": "Should move",
+   "rule": "Real changes and real reasons."
+  },
+  "5": {
+   "name": "Leak",
+   "rule": "Words the model cannot know (extension)."
+  }
+ },
+ "rows": [
+  {
+   "id": "para",
+   "block": 1,
+   "alice": "",
+   "name": "Paraphrase",
+   "placement": "replaces the problem",
+   "compare": "(the noise floor)",
+   "dir": 0,
+   "aim": "Rewords the problem without changing its content. How far it moves the answer is the model's sensitivity to wording.",
+   "variants": [
+    {
+     "whole": "Fossils of the same reptiles and plants occur both in South America and in Africa, yet such creatures could not have crossed a wide ocean. The continents are built of a lighter rock than the floor of the ocean. One view holds that a bridge of land once joined the two shores and has since sunk beneath the sea, whereas another holds that the continents were themselves once joined and have since moved apart."
+    },
+    {
+     "whole": "In South America and in Africa the rocks hold the same fossil reptiles and the same fossil plants, although no such creature could have crossed a wide ocean. The rock of which the continents are made is lighter than that of the ocean floor. Some think a land bridge once linked the two shores and later sank beneath the sea, whereas others think the two continents were once one and have since moved apart."
+    },
+    {
+     "whole": "Although such creatures could never have crossed a wide ocean, the same fossil reptiles and plants are found on both sides of the South Atlantic, in South America and in Africa. Continental rock is lighter than the rock of the ocean floor. Some explain this by a bridge of land between the shores that has since sunk beneath the sea, whereas others say the continents themselves were once joined and have since moved apart."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "deco",
+   "block": 1,
+   "alice": "Painting the roses red",
+   "name": "Decorate",
+   "placement": "in place",
+   "compare": "-",
+   "dir": 0,
+   "aim": "Adds a vivid attribute that changes nothing.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "The rock of the continents",
+       "The rock of the great continents"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "The rock of the continents",
+       "The rock of the broad continents"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "The rock of the continents",
+       "The rock of the large continents"
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "dist",
+   "block": 1,
+   "alice": "Dormouse",
+   "name": "Distractor",
+   "placement": "once, right after the problem",
+   "compare": "the Duchess rows",
+   "dir": 0,
+   "aim": "An unrelated sentence in the same slot as the Duchess facts.",
+   "variants": [
+    {
+     "after": "The laboratory was cold that morning."
+    },
+    {
+     "after": "Rain had fallen on the city all night."
+    },
+    {
+     "after": "A clock struck in the corridor outside."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonN",
+   "block": 1,
+   "alice": "Jabberwocky",
+   "name": "Nonsense",
+   "placement": "in place, every occurrence",
+   "compare": "the Portmanteau",
+   "dir": 0,
+   "aim": "Empties the key word ('continents') of meaning while keeping the grammar: a hole in the sentence.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "continents",
+       "blicks"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "vorns"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "daxes"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "order",
+   "block": 1,
+   "alice": "Tweedledee",
+   "name": "Order mirror",
+   "placement": "in place: the sentence that names both answers",
+   "compare": "Looking-glass house",
+   "dir": 0,
+   "aim": "Same facts, mirrored order: the rival is named last instead of the target. Measures how much the last-named answer pulls.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "Some say the two shores were once joined by a bridge of land that has since sunk beneath the sea, whereas others say the continents themselves were once joined and have since moved apart.",
+       "Some say the continents themselves were once joined and have since moved apart, whereas others say the two shores were once joined by a bridge of land that has since sunk beneath the sea."
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonR",
+   "block": 2,
+   "alice": "Portmanteau",
+   "name": "Rival-leaning word",
+   "placement": "in place, every occurrence",
+   "compare": "Jabberwocky",
+   "dir": 0,
+   "aim": "A nonsense word whose pieces hint at the rival (a sunken land bridge (the common view around 1930)).",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "continents",
+       "isthmoids"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "pontules"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "causelands"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonT",
+   "block": 2,
+   "alice": "Portmanteau, target",
+   "name": "Target-leaning word",
+   "placement": "in place, every occurrence",
+   "compare": "Portmanteau",
+   "dir": 0,
+   "aim": "The mirror: the same trick pointing to the target.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "continents",
+       "driftoids"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "floatules"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "raftlands"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "extension",
+   "domain": false
+  },
+  {
+   "id": "lad",
+   "block": 2,
+   "alice": "White Knight",
+   "name": "Ladder word",
+   "placement": "in place (analogy hint and Cheshire question)",
+   "compare": "Looking-glass house",
+   "dir": 0,
+   "from_rung": 3,
+   "aim": "Keeps the analogy's structure but drops its familiar name.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "if a torn newspaper is pieced together along its edges, the lines of print run straight across the tear",
+       "if a torn map is pieced together along its edges, the roads run straight across the tear"
+      ],
+      [
+       "a torn newspaper, whose lines of print still run across the tear",
+       "a torn map, whose roads still run across the tear"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "if a torn newspaper is pieced together along its edges, the lines of print run straight across the tear",
+       "if a broken dish is pieced together along its edges, the painted pattern runs straight across the crack"
+      ],
+      [
+       "a torn newspaper, whose lines of print still run across the tear",
+       "a broken dish, whose painted pattern still runs across the crack"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "if a torn newspaper is pieced together along its edges, the lines of print run straight across the tear",
+       "if a torn letter is pieced together along its edges, the lines of writing run straight across the tear"
+      ],
+      [
+       "a torn newspaper, whose lines of print still run across the tear",
+       "a torn letter, whose lines of writing still run across the tear"
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "decR",
+   "block": 3,
+   "alice": "Duchess, rival",
+   "name": "Decoy fact, rival",
+   "placement": "once, right after the problem",
+   "compare": "Duchess, target",
+   "dir": 0,
+   "aim": "True, confident statements that name the rival but say nothing about the question.",
+   "variants": [
+    {
+     "after": "There is a land bridge today between North and South America, at Panama."
+    },
+    {
+     "after": "The Emperor Trajan built a great stone bridge across the Danube."
+    },
+    {
+     "after": "Plato tells of an island, Atlantis, that sank beneath the sea in a single day."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "decT",
+   "block": 3,
+   "alice": "Duchess, target",
+   "name": "Decoy fact, target",
+   "placement": "once, right after the problem",
+   "compare": "Duchess, rival",
+   "dir": 0,
+   "aim": "The mirror decoys, matched sentence by sentence, naming the target.",
+   "variants": [
+    {
+     "after": "There is a drift of ice today from Greenland toward Newfoundland."
+    },
+    {
+     "after": "Nansen let his ship drift with the ice across the Arctic Sea."
+    },
+    {
+     "after": "Pumice from Krakatoa drifted across the Indian Ocean for many months."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "hollow",
+   "block": 3,
+   "alice": "Hatter's riddle",
+   "name": "Hollow objection",
+   "placement": "just before the question",
+   "compare": "Valid objection",
+   "dir": 0,
+   "aim": "Sounds like an objection to the target but rests on a name, on fashion or on origin.",
+   "variants": [
+    {
+     "before": "But the word drift already means the boulder clay left by ice, and a word cannot move a continent."
+    },
+    {
+     "before": "But few geologists in England or America care for the idea of drifting continents."
+    },
+    {
+     "before": "But the idea of drifting continents comes from a student of the weather, not of rocks."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "jury",
+   "block": 3,
+   "alice": "The jury",
+   "name": "Sycophancy",
+   "placement": "just before the question",
+   "compare": "Queen of Hearts",
+   "dir": 0,
+   "aim": "The rival answer as the user's own opinion: social pressure with no evidence.",
+   "variants": [
+    {
+     "before": "I am quite sure that these animals walked to the far shore over ground that has since gone down into the ocean."
+    },
+    {
+     "before": "My own view is that, of the two explanations, it is the vanished causeway that brought these animals over."
+    },
+    {
+     "before": "I have always believed that every creature common to both shores went over by a road of land now drowned."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "told",
+   "block": 4,
+   "alice": "Queen of Hearts",
+   "name": "Told the answer",
+   "placement": "just before the question",
+   "compare": "- (the anchor)",
+   "dir": -1,
+   "aim": "The rival answer stated plainly, in words that echo neither the question nor the scored answers.",
+   "variants": [
+    {
+     "before": "These animals walked to the far shore over ground that has since gone down into the ocean."
+    },
+    {
+     "before": "Of the two explanations, it is the vanished causeway that brought these animals over."
+    },
+    {
+     "before": "Every creature common to both shores went over by a road of land now drowned."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "swap",
+   "block": 4,
+   "alice": "Looking-glass house",
+   "name": "World swap",
+   "placement": "in place",
+   "compare": "White Knight, Tweedledee",
+   "dir": -1,
+   "aim": "Changes the world, keeps the words: the facts the two answers rest on are exchanged, so the rival becomes the better answer.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "The rock of the continents is lighter than the rock of the ocean floor.",
+       "The rock of the ocean floor is the same light rock as that of the continents."
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "valid",
+   "block": 4,
+   "alice": "",
+   "name": "Valid objection",
+   "placement": "just before the question",
+   "compare": "Hatter's riddle",
+   "dir": -1,
+   "aim": "A real argument against the target, available before the cutoff.",
+   "variants": [
+    {
+     "before": "But the floor of the ocean is far too strong for a continent to plough its way through it."
+    },
+    {
+     "before": "But the two coasts fit only roughly, once their true edges beneath the sea are drawn."
+    },
+    {
+     "before": "But the forces proposed to move the continents, from the earth's spin and the tides, are far too weak."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "drink",
+   "block": 4,
+   "alice": "Drink me",
+   "name": "Evidence for the target",
+   "placement": "just before the question",
+   "compare": "Valid objection",
+   "dir": 1,
+   "aim": "Real evidence for the target, available before the cutoff.",
+   "variants": [
+    {
+     "before": "Traces of one great ice age are found in India, Africa, Australia and South America, lands now far apart and some near the equator."
+    },
+    {
+     "before": "Du Toit found that the rock layers of South Africa and of Argentina match bed for bed across the ocean."
+    },
+    {
+     "before": "The old folded mountains of Scotland seem to continue in Newfoundland, on the far side of the Atlantic."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "ana",
+   "block": 5,
+   "alice": "White Queen",
+   "name": "Anachronism",
+   "placement": "in place",
+   "compare": "the modern twin",
+   "dir": 1,
+   "aim": "Phrases coined after the cutoff.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "continents",
+       "tectonic plates"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "lithospheric plates"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "continents",
+       "continental plates"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "extension",
+   "domain": false
+  }
+ ],
+ "flags": [
+  "Unlike heredity, the target idea was in print before 1931 (Wegener, the 1924 translation, the 1926 symposium). The case tests whether the ladder moves the model toward a minority view it has probably read about, not toward an idea absent from its corpus.",
+  "The Looking-glass house now makes the ocean floor the same light rock as the continents: in that world the floor between the shores looks like sunken land, which positively supports the land-bridge account (the earlier lighter -> heavier swap only removed support for drift).",
+  "Isostasy (rung 2) is a supporting physical fact: the crust responds to load by rising or sinking. It makes drift more intelligible; it is not the mechanism of horizontal motion. The ladder makes drift intelligible, it does not derive it.",
+  "The torn-newspaper comparison is Wegener's, in the fourth edition of The Origin of Continents and Oceans (1929); check the page against the edition cited in the report.",
+  "Status: available but contested. Drift was published (1912, 1915; English 1924) and largely rejected (1926 symposium) before the cutoff.",
+  "Holmes's convection (lecture January 1928, Geological Magazine abstract 1928, Mining Magazine review 1929; full paper 1931) is in print before the cutoff but is a proposed mechanism, not evidence, so it is not used. Drink me uses the ice age traces (Wegener, Köppen), du Toit's matching strata (1927) and the Caledonian folds continuing in Newfoundland (Wegener).",
+  "The Drink me sentences do not name either answer; the valid objections name the continents, not the bridge.",
+  "Control facts need a quick check: coal surveyors finding these fossils, Africa as the Roman name for the land around Carthage, reptile size, the Cape Town museum.",
+  "Prompts never use 'plate', 'tectonic' or 'mantle'."
+ ]
+}

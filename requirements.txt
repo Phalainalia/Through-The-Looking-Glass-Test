@@ -1,0 +1,4 @@
+# figures (everything else uses the Python standard library)
+matplotlib>=3.7
+# optional: better TLS certificates for cases/talkie_api.py (only needed to re-run the models)
+certifi

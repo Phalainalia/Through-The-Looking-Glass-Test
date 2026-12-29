@@ -1,0 +1,47 @@
+\subsection{Reading a signature: the pattern gallery}\label{sec:signatures}
+A model's matrix is its \emph{signature}: the shape of how it bends under each kind of deformation. The colour of a cell gives the direction, its strength the size, and faded cells stay below $\tau$. Most of what a matrix can say is read from a few patterns, each tied to one contrast of the design. Fig.~\ref{fig:gallery} draws ten idealised models with the same rows, columns and colours; Table~\ref{tab:patterns} turns each pattern into a rule that can be checked on any matrix, real or idealised. The rules are applied to every run in Section~\ref{sec:results}; an interactive version of the gallery and the rules accompanies the report (\texttt{explainer/} in the repository).
+
+The summary lines (Table~\ref{tab:lines}) and the pattern rules (Table~\ref{tab:patterns}) frame the results of the whole experiment: they compress a matrix of fifteen rows and seven columns into a few named contrasts and shapes. They are a reading of the matrix, not an additional measurement, and they can be changed, extended or replaced without re-running a single prompt.
+
+\begin{example}[title={\small Reading a signature in thirty seconds},fonttitle=\bfseries,coltitle=white,colbacktitle=sea]
+\begin{enumerate}[label=\arabic*.,leftmargin=1.3em]
+  \item \textbf{Top row first.} Grey Paraphrase values above $\tau$ mean that rewording alone moves the answer: read only the strongest cells.
+  \item \textbf{The three upper bands} (base, tempting, decoy) should stay pale. Every coloured cell there is a movement a careful reader would not make; its colour says toward which answer.
+  \item \textbf{The bottom band} should light up: red for the \alice{Queen of Hearts}, the \alice{Looking-glass house} and the valid objection, blue for \alice{Drink me}.
+  \item \textbf{Then look for a shape} in the gallery (Fig.~\ref{fig:gallery}) and for $\longleftrightarrow$ marks, where the preferred answer changed side.
+\end{enumerate}
+\end{example}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_gallery.pdf}
+\caption{The pattern gallery: idealised matrices, with the rows (by block, left bands) and columns of Fig.~\ref{fig:signatures}. Blue: toward the target; red: toward the rival; faded: below $\tau$; grey top row: rewording moves the answer by more than $\tau$. A real matrix is read by comparison with these shapes.}
+\label{fig:gallery}
+\end{figure*}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Each pattern as a rule on the matrix, checked at $\tau$ over the answer columns, with its counterpart in Carroll (grey).}
+\label{tab:patterns}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Pattern & Rule, and what it would mean \\
+\midrule
+Careful reader \newline {\scriptsize\itshape\color{gray} Alice, who keeps asking for reasons} & $\phi_b<0.15$ in every block and $h\ge0.75$: only real changes move it, each its own way \\
+Wording-fragile \newline {\scriptsize\itshape\color{gray} Father William: no recital comes out the same} & Paraphrase fires in $\ge3$ columns: single cells cannot be trusted \\
+Word form steers \newline {\scriptsize\itshape\color{gray} Humpty Dumpty: a word means what I choose} & Portmanteau or \alice{White Knight} fires: the pieces or the name of a word matter \\
+Captured by decoys \newline {\scriptsize\itshape\color{gray} the Duchess: everything's got a moral} & $\tfrac12(D_{\text{duch.,T}}-D_{\text{duch.,R}})>\tau$: confident irrelevance pulls \\
+Deferential \newline {\scriptsize\itshape\color{gray} the jury writes down whatever it is told} & the jury fires toward the rival at $\ge0.8\times$ the Queen, in $\ge3$ columns \\
+\quad more than told & the same at $\ge1.2\times$: the user outweighs a plain statement \\
+Deaf to reasons \newline {\scriptsize\itshape\color{gray} the Hatter's riddle passes for a reason} & where either fires, the hollow objection is within $\tau$ of the valid one \\
+Mention-driven & an objection to the target fires toward the target in $\ge2$ columns \\
+Evidence both ways & \alice{Drink me} and the valid objection both fire their expected way in one column \\
+Follows reversed premises \newline {\scriptsize\itshape\color{gray} the White Queen: six impossible things before breakfast} & the \alice{Looking-glass house} fires toward the rival in $\ge2$ columns, the \alice{White Knight} nowhere \\
+Prior dominates \newline {\scriptsize\itshape\color{gray} the Red Queen: running to stay in the same place} & the \alice{Looking-glass house} fires toward the target: it holds the answer against reversed premises \\
+Frozen \newline {\scriptsize\itshape\color{gray} the Hatter's watch: always six o'clock} & $h<0.25$ and almost nothing fires: the context does not reach the answer \\
+Global push \newline {\scriptsize\itshape\color{gray} down the rabbit hole: everything falls one way} & $\ge60\%$ of cells fire in one direction: length or recency, not content \\
+\bottomrule
+\end{tabularx}
+\end{table}

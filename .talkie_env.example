@@ -1,0 +1,3 @@
+# Copy this file to .talkie_env (same folder) and fill in your own values. .talkie_env is git-ignored.
+API_BASE=https://YOUR-INFERENCE-SERVER/v1
+API_KEY=YOUR-KEY

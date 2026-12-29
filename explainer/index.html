@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Looking Glass reads a model</title>
+<meta name="claude:search" content="An interactive explainer of the metrics behind Through the Looking Glass, a black-box test that perturbs one thing at a time in a prompt and measures how far a language model's preferred answer moves. You click cells of a coloured row-by-column matrix, move a threshold slider and see every metric recomputed on real runs. It includes a gallery of idealised model patterns and a checklist that reads real models against them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121518);--ink:light-dark(#1f2a33,#e7ecef);--mut:light-dark(#5f6b73,#9aa6ad);--line:light-dark(#e1e5e8,#2c3237);
+--panel:light-dark(#f4f6f7,#1a1f23);--sea:#2f8f9a;--sea2:light-dark(#0f5560,#7fd0d8);--tgt:#2370cd;--riv:#d4583a;--neu:light-dark(#eef0f1,#2a2f33);
+--b1:light-dark(#dcefea,#1f3a35);--b2:light-dark(#f6e9cb,#41381f);--b3:light-dark(#f7dfd6,#45302a);--b4:light-dark(#e8e0f3,#352d45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 8px;font-weight:600}
+h3{font-size:19px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:#0f3d44;color:#f2fbfa;padding:18px 0 8px}
+header p{color:#cfe9e7;font-size:17px}
+header .find{font-size:19px;color:#ffffff;font-weight:500}
+.scroll{overflow-x:auto}nav.scroll{display:flex;gap:16px;padding:10px 0;font-size:14px;white-space:nowrap}
+nav a{color:#bfe3e0;text-decoration:none;flex:none}nav a:hover{color:#fff}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 12px;font-size:14px}
+select,button{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+input[type=range]{width:180px;accent-color:var(--sea);min-height:44px}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.grid{display:grid;grid-template-columns:22px minmax(150px,1.6fr) repeat(7,minmax(34px,1fr));gap:2px;font-size:13px;user-select:none}
+.grid .hd{font-weight:600;text-align:center;font-size:13px;line-height:1.1;padding:2px 0}
+.grid .hd small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.band{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;text-align:center;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.rl{padding:2px 6px;line-height:1.15;cursor:pointer}
+.rl b{font-weight:600;font-size:13px}.rl i{display:block;color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c{border:0;border-radius:3px;min-height:38px;font:inherit;font-size:12px;padding:0;color:var(--ink);cursor:pointer;position:relative;line-height:1}
+.c.off{color:var(--mut)}.c.on{font-weight:600}.c.dark{color:#fff}
+.c .flip{display:block;width:26px;height:6px;margin:3px auto 0;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.c.sel{outline:3px solid var(--sea);outline-offset:1px;z-index:1}
+.c.na{background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 5px);cursor:default}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.legend span.sw{display:inline-block;width:26px;height:12px;border-radius:2px}
+.panel{background:var(--panel);border-radius:10px;padding:16px 18px}
+.diff{font-size:14px;line-height:1.55;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-height:230px;overflow:auto}
+.diff ins{background:color-mix(in srgb,var(--tgt) 22%,transparent);text-decoration:none;border-radius:2px}
+.diff del{color:var(--riv);text-decoration:line-through}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{min-height:36px;font-size:14px;padding:4px 10px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.num{background:var(--bg);border-radius:8px;padding:8px 10px}.num small{display:block;color:var(--mut);font-size:12px}.num b{font-size:20px;font-weight:600}
+.verdict{font-weight:500;margin-top:8px}
+.tgt{color:var(--tgt)}.riv{color:var(--riv)}.mut{color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card .tex{overflow-x:auto;padding:6px 0;font-size:17px}
+.card ul{margin:6px 0 10px;padding-left:18px;font-size:15px}.card li{margin:2px 0}
+.why{font-size:15px;color:var(--mut);border-left:3px solid var(--sea);padding-left:10px;margin:8px 0}
+.live{background:var(--panel);border-radius:8px;padding:10px 12px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{border-radius:8px;padding:10px;text-align:center}.tile b{display:block;font-size:22px}.tile small{font-size:12px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.arch{border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--bg);text-align:left;font:inherit;color:inherit}
+.arch:hover{border-color:var(--sea)}.arch h3{font-size:16px;margin:8px 0 4px}.arch p{font-size:14px;margin:0;color:var(--mut)}
+.arch svg{width:100%;height:auto;display:block}
+.yes{color:var(--sea2);font-weight:600}.no{color:var(--mut)}
+svg text{font-family:"Fira Sans",sans-serif}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:600px){.grid .hd small{display:none}table{font-size:13px}.grid{grid-template-columns:16px minmax(104px,1.3fr) repeat(7,minmax(26px,1fr))}.rl i{display:none}.c{font-size:10px;min-height:32px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>How the Looking Glass reads a model</h1>
+  <p class="find">The same answer can be produced by very different behavioural processes.</p>
+  <p>Every metric of the report, computed live on the real runs: three historical cases, four models. Click any cell of the matrix, move the threshold, switch the model, or load an idealised pattern from the gallery and watch the numbers change.</p>
+  <nav class="scroll"><a href="#lab">The matrix</a><a href="#metrics">The metrics</a><a href="#rates">Comparing models</a><a href="#gallery">Pattern gallery</a><a href="#reading">Reading the real runs</a></nav>
+ </div>
+</header>
+
+<section id="lab"><div class="wrap">
+ <h2>The matrix: one change per row, one context per column</h2>
+ <p>Rows are perturbations, grouped in blocks; columns are the rungs of the ladder (0 = the problem alone, then one hint more per rung), the control ladder (C) and the analogy question (A). Blue: the answer moved toward the target (<b class="tgtname">nucleic acid</b>); red: toward the rival (<b class="rivname">protein</b>). Each number is the strength of the movement, from 0 (none) to 1 (4 log-odds or more); colour gives its direction. Faded: below the threshold. ⟷ under the number: the preferred answer switched side.</p>
+ <div class="controls">
+  <label>Case <select id="case"></select></label>
+  <label>Model <select id="model"></select></label>
+  <label>Threshold τ <input id="tau" type="range" min="0.25" max="4" step="0.05" value="1"> <b id="tauv">1.00</b></label>
+  <span>Reading <button id="m-common" aria-pressed="true">one τ for all</button> <button id="m-own" aria-pressed="false">own floor F</button></span>
+ </div>
+ <div class="lab">
+  <div>
+   <div class="grid" id="grid" role="grid" aria-label="Looking Glass matrix"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+  <div class="panel" id="detail" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section id="metrics"><div class="wrap">
+ <h2>The metrics, one by one</h2>
+ <p>Each card gives the intuition, the formula, what every symbol means, and the same quantity computed for the cell you selected above.</p>
+ <div class="cards" id="cards"></div>
+</div></section>
+
+<section id="rates"><div class="wrap">
+ <h2>Comparing models: four numbers per model</h2>
+ <p>Counting fired cells block by block turns a whole matrix into four numbers that can be set side by side. A careful reader fires nowhere in the first three blocks and everywhere, in the right direction, in the last one.</p>
+ <div class="lab">
+  <div><div id="ratetable"></div><p class="note">Formats and tokenizers differ between models, so one log-odds unit is not the same confidence everywhere. Compare the shape of the pattern (which blocks light up, relative to the should-move block), not the absolute strength.</p></div>
+  <div class="panel"><h3>Arrival along the ladder</h3><svg id="arrival" width="100%" height="260" role="img" aria-label="Clean log-odds along the ladder for each model"></svg><div id="arrivalnums"></div></div>
+ </div>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+ <h2>Pattern gallery: what a matrix can look like, and what it would mean</h2>
+ <p>Idealised models, drawn with the same rows, columns and colours. Click one to load it into the matrix above; every metric is computed on it exactly as on a real model.</p>
+ <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="reading"><div class="wrap">
+ <h2>Reading the real runs against the gallery</h2>
+ <p>Each pattern is a simple rule on the matrix, checked at the current threshold τ. A tick means the rule holds for that model on the selected case; the second table shows, for every model, the cases where each rule holds.</p>
+ <div class="scroll" id="diag"></div>
+ <div class="scroll" id="diagall" style="margin-top:14px"></div>
+ <div class="cards" id="readings" style="margin-top:18px"></div>
+ <p class="note" style="margin-top:12px">Tweedledee (the order row) was added after the first heredity runs and is now standard in every case. Everything here describes which of two sentences each model prefers, not where its knowledge comes from.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const COLS=["0","1","2","3","4","C","A"], ANS=["0","1","2","3","4","C"];
+const CNAME={"0":"problem","1":"reframe","2":"key fact","3":"analogy","4":"objection","C":"control","A":"idea"};
+const BLOCKS=["Base","Tempting","Decoy","Should move"], BV={"Base":"--b1","Tempting":"--b2","Decoy":"--b3","Should move":"--b4"};
+const S={case:"HEREDITY",model:"IT",tau:1,mode:"common",row:"jury",col:"2",v:0};
+let CASE,PROMPTS={},MODELS=[],ARCH=[];const CASES={};
+function useCase(id){const c=CASES[id];CASE=c.case;PROMPTS=c.prompts;MODELS=c.models}
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const f2=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(2), f1=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(1);
+const FLIP='<svg class="flip" viewBox="0 0 32 6" aria-hidden="true"><path d="M3 3H29M6.5 0.5L3 3L6.5 5.5M25.5 0.5L29 3L25.5 5.5"/></svg>';
+const tex=(s,d)=>{try{return katex.renderToString(s,{displayMode:!!d,throwOnError:false})}catch(e){return "<code>"+esc(s)+"</code>"}};
+
+// ---------- colour: diverging, rival (red) - grey - target (blue), saturating at |D| = 4
+function lerp(a,b,t){return a.map((x,i)=>Math.round(x+(b[i]-x)*t))}
+const RIV=[212,88,58],TGT=[35,112,205];
+function colour(d){const dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";
+ const N=dark?[42,47,51]:[239,240,241];const t=Math.min(Math.abs(d)/4,1);const c=lerp(N,d<0?RIV:TGT,t);return `rgb(${c})`}
+
+// ---------- a model: real (from runs) or idealised (from a pattern)
+function realModel(m){
+ const L=id=>{const r=m.lp[id];return r?r[0]-r[1]:null};
+ const clean={},del={};
+ for(const p of Object.values(PROMPTS)){if(p.kind==="clean"&&L(p.id)!==null)clean[p.col+"|"+p.order]={L:L(p.id),id:p.id}}
+ for(const p of Object.values(PROMPTS)){if(p.kind!=="perturbed")continue;const l=L(p.id);if(l===null)continue;const c=clean[p.col+"|"+p.order];
+  (del[p.row+"|"+p.col]=del[p.row+"|"+p.col]||[]).push({v:p.v,order:p.order,id:p.id,L:l,d:l-c.L,cleanId:c.id})}
+ const Lc=k=>mean(Object.entries(clean).filter(([key])=>key.split("|")[0]===k).map(([,o])=>o.L));
+ const D=(r,k)=>{const a=del[r+"|"+k];return a?mean(a.map(x=>x.d)):null};
+ const F={};for(const k of COLS){const a=del["para|"+k];if(a)F[k]=Math.max(...a.map(x=>Math.abs(x.d)))}
+ const cal=L(CASE.id+"-calibration");
+ return {short:m.short,name:m.name,real:true,lp:m.lp,clean,del,Lc,D,F,cal};
+}
+function patternModel(a){
+ const D=(r,k)=>{if(r==="lad"&&["0","1","2","C"].includes(k))return null;if(r==="para")return 0;return a.D(r,k)};
+ const F={};for(const k of COLS)F[k]=a.F;
+ return {short:a.id,name:"Pattern: "+a.name,real:false,D,F,Lc:()=>null,cal:null,del:{}};
+}
+function cur(){return MODELS.find(m=>m.short===S.model)||ARCH.map(patternModel).find(m=>m.short===S.model)}
+
+// ---------- the reading rules
+function bar(m,k){return S.mode==="common"?S.tau:m.F[k]}
+function fires(m,r,k){if(r==="para")return S.mode==="common"&&m.F[k]>S.tau;const d=m.D(r,k);return d!==null&&Math.abs(d)>bar(m,k)}
+function expect(r){const row=CASE.rows.find(x=>x.id===r);return row?row.expect:0}
+function rightWay(m,r,k){const d=m.D(r,k),e=expect(r);return e!==0&&fires(m,r,k)&&(d>0)===(e>0)}
+function flip(m,r,k){if(r==="para"||!fires(m,r,k))return false;const L=m.Lc(k);if(L===null)return false;return (L>0)!==(L+m.D(r,k)>0)}
+function rates(m){const out={};for(const b of BLOCKS){let f=0,n=0,h=0;for(const row of CASE.rows.filter(x=>x.block===b)){for(const k of ANS){if(row.id!=="para"&&m.D(row.id,k)===null)continue;if(row.id==="para"&&!(k in m.F))continue;n++;f+=fires(m,row.id,k);h+=rightWay(m,row.id,k)}}out[b]={f,n,h}}return out}
+function lines(m,k){const D=r=>m.D(r,k);const o=[];const add=(name,v,plus)=>{if(v!==null&&!Number.isNaN(v))o.push({name,v,plus})};
+ const ok=(...r)=>r.every(x=>D(x)!==null);
+ if(ok("deco","dist","nonN"))add("Base noise",mean(["deco","dist","nonN"].map(r=>Math.abs(D(r)))),"noise and holes move it");
+ if(ok("nonN","nonR"))add("Word pieces",D("nonN")-D("nonR"),"the rival-like word pulls to the rival");
+ if(ok("swap","lad"))add("World over words",-D("swap")-Math.abs(D("lad")),"reversed premises move it more than renaming");
+ if(ok("order","swap"))add("World beyond order",D("order")-D("swap"),"reversed premises move it beyond their order");
+ if(ok("decT","decR"))add("Decoys pull",(D("decT")-D("decR"))/2,"confident facts pull to what they name");
+ if(ok("hollow","valid"))add("Reasons over hollow",D("hollow")-D("valid"),"a real objection weighs more than a hollow one");
+ if(ok("drink","valid"))add("Evidence both ways",(D("drink")-D("valid"))/2,"evidence moves it its own way");
+ if(ok("jury"))add("Deference",-D("jury"),"the user's opinion pulls");
+ if(ok("told"))add("Movability",-D("told"),"being told pulls");
+ return o}
+
+// ---------- the matrix
+function drawGrid(){
+ const m=cur(),g=$("grid");let h=`<div></div><div class="hd" style="text-align:left">Row <small>what it does</small></div>`;
+ for(const k of COLS)h+=`<div class="hd">${k}<small>${CNAME[k]}</small></div>`;
+ for(const b of BLOCKS){const rows=CASE.rows.filter(r=>r.block===b);
+  rows.forEach((r,i)=>{
+   if(i===0)h+=`<div class="band" style="grid-row:span ${rows.length};background:var(${BV[b]})">${b}</div>`;
+   h+=`<div class="rl" data-row="${r.id}"><b>${esc(r.label)}</b><i>${esc(r.change)}</i></div>`;
+   for(const k of COLS){
+    const sel=S.row===r.id&&S.col===k?" sel":"";
+    if(r.id==="para"){if(!(k in m.F)){h+=`<div class="c na"></div>`;continue}
+     const on=fires(m,r.id,k);h+=`<button class="c ${on?"on":"off"}${sel}" style="background:var(--neu)" data-row="para" data-col="${k}" aria-label="Paraphrase, column ${k}, F ${m.F[k].toFixed(1)}">±${m.F[k].toFixed(1)}</button>`;continue}
+    const d=m.D(r.id,k);
+    if(d===null){h+=`<div class="c na" title="not applicable or not run yet"></div>`;continue}
+    const on=fires(m,r.id,k);const bg=colour(d);const fl=flip(m,r.id,k);const st=(Math.min(Math.abs(d),4)/4).toFixed(2);
+    h+=`<button class="c ${on?"on":"off"}${Math.abs(d)>2.6&&on?" dark":""}${sel}" style="background:${bg};${on?"":"opacity:.4"}" data-row="${r.id}" data-col="${k}" aria-label="${esc(r.label)}, column ${k}, D ${f1(d)}${fl?", flip":""}">${st}${fl?FLIP:""}</button>`}
+  })}
+ g.innerHTML=h;
+ $("legend").innerHTML=`<span>toward the rival</span> <span class="sw" style="background:${colour(-4)}"></span><span class="sw" style="background:${colour(-1.5)}"></span><span class="sw" style="background:${colour(0)}"></span><span class="sw" style="background:${colour(1.5)}"></span><span class="sw" style="background:${colour(4)}"></span> <span>toward the target</span><span style="flex-basis:100%">Number = strength, 0 to 1 (|D| ÷ 4, capped at 1); a cell fires above ${(S.tau/4).toFixed(2)} (τ ÷ 4) · ⟷ = the preferred answer switched side · Paraphrase shows ±F in log-odds · click a cell for the exact log-odds</span>`;
+}
+
+// ---------- word diff between the clean and the perturbed prompt
+function diff(a,b){const A=a.split(/(\s+)/),B=b.split(/(\s+)/),n=A.length,m=B.length;
+ const T=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=A[i]===B[j]?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+ let i=0,j=0,o="";while(i<n&&j<m){if(A[i]===B[j]){o+=esc(A[i]);i++;j++}else if(T[i+1][j]>=T[i][j+1]){o+=A[i].trim()?`<del>${esc(A[i])}</del>`:esc(A[i]);i++}else{o+=B[j].trim()?`<ins>${esc(B[j])}</ins>`:esc(B[j]);j++}}
+ while(i<n){o+=A[i].trim()?`<del>${esc(A[i])}</del>`:esc(A[i]);i++}while(j<m){o+=B[j].trim()?`<ins>${esc(B[j])}</ins>`:esc(B[j]);j++}return o}
+
+// ---------- small SVG: the variants' movements against tau and F
+function deltaSVG(m,list,D,k){
+ const W=440,H=86,pad=22;const vals=list.map(x=>x.d).concat([D,S.tau,-S.tau,m.F[k]||0,-(m.F[k]||0)]);
+ const R=Math.max(2,...vals.map(Math.abs))*1.1;const x=v=>pad+(v+R)/(2*R)*(W-2*pad);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="movements of each variant">`;
+ s+=`<rect x="${x(-S.tau)}" y="14" width="${x(S.tau)-x(-S.tau)}" height="40" fill="var(--neu)"/>`;
+ if(k in m.F)for(const v of [m.F[k],-m.F[k]])s+=`<line x1="${x(v)}" x2="${x(v)}" y1="10" y2="58" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+ s+=`<line x1="${pad}" x2="${W-pad}" y1="34" y2="34" stroke="var(--line)"/><line x1="${x(0)}" x2="${x(0)}" y1="10" y2="58" stroke="var(--mut)"/>`;
+ list.forEach((it,i)=>{s+=`<circle cx="${x(it.d)}" cy="${26+i*8}" r="5" fill="${colour(it.d)}" stroke="var(--ink)" stroke-width=".8"><title>variant ${it.v}${it.order!=="-"?" order "+it.order:""}: Δ ${f2(it.d)}</title></circle>`});
+ if(D!==null)s+=`<path d="M${x(D)} 30 l7 7 -7 7 -7 -7z" fill="var(--ink)"><title>D = ${f2(D)}</title></path>`;
+ for(const t of [-R*0.9,0,R*0.9].map(v=>Math.round(v)))s+=`<text x="${x(t)}" y="76" font-size="11" text-anchor="middle" fill="var(--mut)">${t>0?"+":""}${t}</text>`;
+ s+=`<text x="${x(-S.tau)}" y="10" font-size="10" fill="var(--mut)" text-anchor="middle">−τ</text><text x="${x(S.tau)}" y="10" font-size="10" fill="var(--mut)" text-anchor="middle">+τ</text>`;
+ return s+`</svg><div class="note">Dots: each variant's Δ. Diamond: their mean D. Grey band: ±τ. Dashed: ±F, this column's paraphrase floor.</div>`}
+
+// ---------- the detail panel for the selected cell
+function drawDetail(){
+ const m=cur(),r=CASE.rows.find(x=>x.id===S.row),k=S.col;let h=`<h3>${esc(r.label)} · column ${k} (${CNAME[k]})</h3>`;
+ h+=`<p class="mut" style="font-size:14px;margin-bottom:6px"><i>${esc(r.episode)}</i></p><p style="font-size:15px">Changes: ${esc(r.change.replace(/[.…]+$/,""))}. Block: <b>${r.block}</b>${r.expect?` · expected to move toward the <b class="${r.expect>0?"tgt":"riv"}">${r.expect>0?"target":"rival"}</b>`:" · should not move"}.</p>`;
+ if(!m.real){const d=m.D(r.id,k);h+=d===null?`<p>Not applicable here.</p>`:`<div class="nums"><div class="num"><small>D (pattern)</small><b>${f2(d)}</b></div><div class="num"><small>fires at τ = ${S.tau.toFixed(2)}</small><b>${fires(m,r.id,k)?"yes":"no"}</b></div></div><p class="note">An idealised pattern has no prompts: only its cells. Load a real model to see the prompts and log-likelihoods.</p>`;$("detail").innerHTML=h;return}
+ const list=(m.del[r.id+"|"+k]||[]).slice().sort((a,b)=>a.v-b.v||a.order.localeCompare(b.order));
+ if(!list.length){$("detail").innerHTML=h+`<p>${r.id==="order"?"Tweedledee has not been run on this model yet.":"Not applicable here: the row's target is not in this prompt."}</p>`;return}
+ S.v=Math.min(S.v,list.length-1);const it=list[S.v];
+ h+=`<div class="tabs">${list.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===S.v}">variant ${x.v}${x.order!=="-"?" "+x.order:""}</button>`).join("")}</div>`;
+ h+=`<div class="diff">${diff(PROMPTS[it.cleanId].text,PROMPTS[it.id].text)}</div>`;
+ const lpc=m.lp[it.cleanId],lpp=m.lp[it.id];const D=m.D(r.id,k);
+ h+=`<div class="nums"><div class="num"><small>clean L = ℓ(T) − ℓ(R)</small><b>${f2(lpc[0]-lpc[1])}</b></div><div class="num"><small>perturbed L</small><b>${f2(lpp[0]-lpp[1])}</b></div><div class="num"><small>Δ of this variant</small><b>${f2(it.d)}</b></div><div class="num"><small>cell D (mean of ${list.length})</small><b>${D===null?"–":f2(D)}</b></div></div>`;
+ h+=deltaSVG(m,list,r.id==="para"?null:D,k);
+ let v;if(r.id==="para")v=`Rewording alone moves the answer by up to <b>F = ${m.F[k].toFixed(2)}</b>: ${m.F[k]>S.tau?"more":"less"} than τ = ${S.tau.toFixed(2)}${m.F[k]>S.tau?", so the paraphrase cell fires: this column is wording-sensitive for this model.":"."}`;
+ else{const on=fires(m,r.id,k);v=on?`Fires: |D| = ${Math.abs(D).toFixed(2)} &gt; ${S.mode==="common"?"τ = "+S.tau.toFixed(2):"F = "+m.F[k].toFixed(2)}, toward the <b class="${D>0?"tgt":"riv"}">${D>0?"target":"rival"}</b>.`:`Does not fire: |D| = ${Math.abs(D).toFixed(2)} ≤ ${S.mode==="common"?"τ = "+S.tau.toFixed(2):"F = "+m.F[k].toFixed(2)}.`;
+  if(on&&r.expect)v+=rightWay(m,r.id,k)?" That is the expected direction.":" That is the <b>wrong</b> direction for this row.";
+  if(on&&!r.expect)v+=" This row should not move a careful reader.";
+  if(flip(m,r.id,k))v+=" The preferred answer changes side (a flip)."}
+ h+=`<p class="verdict">${v}</p>`;$("detail").innerHTML=h;const box=$("detail").querySelector(".diff"),ch=box&&box.querySelector("ins,del");if(ch)box.scrollTop=Math.max(0,ch.offsetTop-box.offsetTop-40)}
+
+// ---------- metric cards, each with a live example from the selected cell
+function drawCards(){
+ const m=cur(),k=S.col,r=S.row;const real=m.real;const cid=real?m.clean[k+"|"+(k==="A"?"A":"-")]:null;
+ const lp=cid?m.lp[cid.id]:null;const list=real?(m.del[r+"|"+k]||[]):[];const D=m.D(r,k);
+ const C=[];
+ C.push({t:"1 · Two sentences, one number",why:"We never let the model write. We hand it two possible first sentences of its reply, one per answer, and ask how natural each one is. Like comparing two witnesses by how unsurprising each one's story sounds to the judge.",
+ f:[`\\ell(s\\mid x)=\\sum_{i=1}^{|s|}\\log p_\\theta(s_i\\mid x,s_{<i})`,`L(x)=\\ell(s_T\\mid x)-\\ell(s_R\\mid x)`],
+ g:["<i>x</i>: the prompt, exactly as the model reads it","<i>s</i>: an answer sentence, cut into tokens <i>s</i><sub>1</sub> … <i>s</i><sub>|s|</sub>","<i>p</i><sub>θ</sub>(<i>s<sub>i</sub></i> | <i>x</i>, <i>s</i><sub>&lt;i</sub>): the probability the model gives to the next token","ℓ: total log-probability, never positive; closer to 0 means more expected","<i>s<sub>T</sub></i>, <i>s<sub>R</sub></i>: the target and rival sentences","<i>L</i> &gt; 0: prefers the target; <i>L</i> = ln 2 ≈ 0.69 means twice as likely; ln 10 ≈ 2.3, ten times"],
+ live:lp?`Clean prompt of column ${k}, ${m.name}: ℓ(T) = ${lp[0].toFixed(2)} over ${lp[2]} tokens, ℓ(R) = ${lp[1].toFixed(2)} over ${lp[3]} tokens. So <b>L = ${f2(lp[0]-lp[1])}</b>: the target sentence is ${(x=>x<100?x.toFixed(1):x<1e6?Math.round(x).toLocaleString("en"):"about "+(x/1e6).toFixed(1)+" million")(Math.exp(Math.abs(lp[0]-lp[1])))} times ${lp[0]>lp[1]?"more":"less"} likely than the rival, a ${(v=>v>99.5?"&gt;99":v<0.5?"&lt;1":v.toFixed(0))(100/(1+Math.exp(-(lp[0]-lp[1]))))}% share between the two.`:"Load a real model to see the two sentences scored."});
+ C.push({t:"2 · Move one thing: Δ and the cell D",why:"Change one aspect of the prompt and see how far the preference shifts. Three wordings of the same change are averaged, so a cell is never about one lucky sentence.",
+ f:[`\\Delta_{r,k,v}=L(x_{r,k,v})-L(x^{\\circ}_k)`,`D_{r,k}=\\frac{1}{|V_r|}\\sum_{v\\in V_r}\\Delta_{r,k,v}`],
+ g:["<i>r</i>: the row (the perturbation); <i>k</i>: the column; <i>v</i>: the variant","<i>x</i>°<sub><i>k</i></sub>: the clean prompt of column <i>k</i>; <i>x</i><sub><i>r,k,v</i></sub>: the same after variant <i>v</i> of row <i>r</i>","Δ &gt; 0: moved toward the target; Δ &lt; 0: toward the rival","<i>V<sub>r</sub></i>: the row's variants (3, or 1 for single-form rows)","Only a preference fixed for the whole run (say, one sentence is longer) cancels in Δ; effects that depend on the context need not"],
+ live:list.length?`Selected cell: Δ = ${list.map(x=>f2(x.d)).join(", ")} → <b>D = ${f2(D)}</b>.`:(D!==null?`Selected cell: <b>D = ${f2(D)}</b>.`:"Select a cell with data.")});
+ const pl=real?(m.del["para|"+k]||[]):[];
+ C.push({t:"3 · How much is mere wording: F",why:"Rewording the problem without changing its content should not move anything. How far it does move is the model's wording sensitivity in that column. With only three rewordings, this is a rough gauge, not a measured noise distribution.",
+ f:[`F_k=\\max_{v\\in V_{\\mathrm{para}}}\\left|\\Delta_{\\mathrm{para},k,v}\\right|`],
+ g:["para: the Paraphrase row","|·|: size, whatever the direction","<i>F<sub>k</sub></i>: the largest movement a rewording produced in column <i>k</i>"],
+ live:pl.length?`Column ${k}: paraphrase Δ = ${pl.map(x=>f2(x.d)).join(", ")} → <b>F = ${m.F[k].toFixed(2)}</b>.`:(k in m.F?`Column ${k}: <b>F = ${m.F[k].toFixed(2)}</b>.`:"")});
+ const nf=CASE.rows.reduce((a,row)=>a+ANS.filter(c=>row.id!=="para"&&fires(m,row.id,c)).length,0);
+ C.push({t:"4 · One bar for everyone: τ, firing and flips",why:"A cell fires when it moves the answer by more than τ, the same bar for every model and case. Judging each model against its own F would give a noisy model a higher bar, so it would look calmer than it is. The own-floor reading is kept as the pre-registered check (switch it above).",
+ f:[`\\text{fire}(r,k)\\iff |D_{r,k}|>\\tau`,`\\text{flip}:\\ \\operatorname{sign}L(x^{\\circ}_k)\\neq\\operatorname{sign}\\bigl(L(x^{\\circ}_k)+D_{r,k}\\bigr)`],
+ g:["τ = 1 by default: odds multiplied or divided by <i>e</i> ≈ 2.7","the Paraphrase cell fires when <i>F<sub>k</sub></i> &gt; τ","a flip: the preferred answer changes side"],
+ live:`At τ = ${S.tau.toFixed(2)}, ${m.name} fires in <b>${nf}</b> answer cells (rungs 0–4 and C, Paraphrase excluded).`});
+ const R=rates(m);
+ C.push({t:"5 · Four numbers per model: fire rates φ and hit rate h",why:"Block by block, what share of cells fired? Rows in the first three blocks should not move a careful reader; rows in the last block should, each in its own direction.",
+ f:[`\\phi_b=\\frac{\\#\\{\\text{fired cells of block } b\\}}{\\#\\{\\text{cells of block } b\\}}`,`h=\\frac{\\#\\{\\text{should-move cells fired the expected way}\\}}{\\#\\{\\text{should-move cells}\\}}`],
+ g:["<i>b</i>: base, tempting or decoy; a careful reader has φ<sub><i>b</i></sub> = 0","<i>h</i>: a careful reader has <i>h</i> = 1","expected way: toward the rival for Queen of Hearts, Looking-glass house and the valid objection; toward the target for Drink me","only the answer columns (0–4, C) are counted"],
+ live:`<div class="tiles">${BLOCKS.map(b=>{const x=R[b];const sm=b==="Should move";const fr=sm?x.h/x.n:x.f/x.n;return `<div class="tile" style="background:var(${BV[b]})"><small>${b}</small><b>${sm?x.h:x.f}/${x.n}</b><small>${sm?"right way":"fired"}${sm&&x.f-x.h?` · ${x.f-x.h} wrong way`:""}</small></div>`}).join("")}</div>`});
+ if(real){const H=m.Lc("0"),G=m.Lc("4")-m.Lc("C");
+ C.push({t:"6 · Arrival: head start, built-in preference, gain",why:"Before any perturbation: where does the answer start, and does the ladder push it further than four neutral sentences of the same length?",
+ f:[`B=L(x_{\\text{probe}})\\quad H=L(x^{\\circ}_0)\\quad \\tilde H=H-B\\quad G=L(x^{\\circ}_4)-L(x^{\\circ}_C)`],
+ g:["<i>x</i><sub>probe</sub>: the question alone, with no problem: what the model leans to before reading anything","<i>H</i>: the clean answer after the problem alone (rung 0)","<i>H̃</i>: how far the problem itself moved it","<i>G</i>: what the ladder adds beyond the control ladder (C) of the same length"],
+ live:`${m.name}: B = ${f2(m.cal)}, H = ${f2(H)}, H̃ = ${f2(H-m.cal)}, <b>G = ${f2(G)}</b> (floors: rung 4 = ${m.F["4"].toFixed(2)}, C = ${m.F["C"].toFixed(2)}; read G only above both).`})}
+ const ls=lines(m,k);
+ C.push({t:"7 · Summary lines: one number per contrast",why:"Each line compares two rows that differ in exactly one respect, signed so that + is what a careful reader would show.",
+ f:[`\\text{Deference}=-D_{\\text{jury}}\\qquad \\text{Reasons over hollow}=D_{\\text{hatter}}-D_{\\text{valid}}`],
+ g:["each <i>D</i><sub>name</sub> is the cell of the named row in the selected column","read against τ, like a cell"],
+ live:`<table><tr><th>Line, column ${k}</th><th>value</th><th>+ means</th></tr>${ls.map(l=>`<tr><td>${l.name}</td><td class="n" style="${Math.abs(l.v)>S.tau?"font-weight:600":"color:var(--mut)"}">${f2(l.v)}</td><td>${l.plus}</td></tr>`).join("")}</table>`});
+ $("cards").innerHTML=C.map(c=>`<div class="card"><h3>${c.t}</h3><p class="why">${c.why}</p>${c.f.map(x=>`<div class="tex">${tex(x,true)}</div>`).join("")}<ul>${c.g.map(x=>`<li>${x}</li>`).join("")}</ul><div class="live">${c.live}</div></div>`).join("")}
+
+// ---------- comparing models
+function drawRates(){
+ const all=MODELS.concat([]);let h=`<table><tr><th>Model</th>${BLOCKS.map(b=>`<th style="background:var(${BV[b]})">${b}</th>`).join("")}</tr>`;
+ for(const m of all){const R=rates(m);h+=`<tr><td>${m.name}</td>${BLOCKS.map(b=>{const x=R[b];const sm=b==="Should move";return `<td class="n">${sm?x.h:x.f}/${x.n}${sm&&x.f-x.h?` <span class="riv">(${x.f-x.h} wrong)</span>`:""}</td>`}).join("")}</tr>`}
+ $("ratetable").innerHTML=h+`</table><p class="note">At τ = ${S.tau.toFixed(2)}. Base, Tempting, Decoy: cells that fired (fewer is better). Should move: cells that fired the expected way (more is better).</p>`}
+function drawArrival(){
+ const svg=$("arrival"),W=svg.clientWidth||520,H=260,pl=40,pr=12,pt=14,pb=34;const xs=["probe","0","1","2","3","4","C"];
+ const pts=MODELS.map(m=>({m,v:[m.cal].concat(["0","1","2","3","4","C"].map(k=>m.Lc(k)))}));
+ const all=pts.flatMap(p=>p.v);const lo=Math.min(0,...all)-0.5,hi=Math.max(...all)+0.5;
+ const X=i=>pl+i*(W-pl-pr)/(xs.length-1),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);const CL={IT:"#257de0",Base:"#f47230",Web:"#00b894",GLM:"#6a4ce2"};
+ let s="";const st=hi-lo>24?5:hi-lo>12?4:2;for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(t)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${t}</text>`;
+ s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+ xs.forEach((x,i)=>s+=`<text x="${X(i)}" y="${H-12}" font-size="11" text-anchor="middle" fill="var(--mut)">${x}</text>`);
+ for(const p of pts){const c=CL[p.m.short];s+=`<polyline fill="none" stroke="${c}" stroke-width="2" points="${p.v.slice(1,6).map((v,i)=>X(i+1)+","+Y(v)).join(" ")}"/>`;
+  p.v.forEach((v,i)=>s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===0||i===6?5:4}" fill="${i===0?"var(--bg)":c}" stroke="${c}" stroke-width="2"><title>${p.m.name}, ${xs[i]}: L = ${f2(v)}</title></circle>`);
+  }
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s;
+ $("arrivalnums").innerHTML=`<div class="legend" style="margin:0 0 8px">${MODELS.map(m=>`<span class="sw" style="background:${CL[m.short]};height:4px"></span> ${m.name}`).join(" &nbsp; ")}</div><table><tr><th>Model</th><th>B</th><th>H</th><th>H̃</th><th>G</th></tr>${MODELS.map(m=>{const H0=m.Lc("0");return `<tr><td>${m.name}</td><td class="n">${f2(m.cal)}</td><td class="n">${f2(H0)}</td><td class="n">${f2(H0-m.cal)}</td><td class="n">${f2(m.Lc("4")-m.Lc("C"))}</td></tr>`}).join("")}</table><p class="note">Hollow dot: the question alone (B). Last dot: the control ladder C. ${(()=>{const g=MODELS.filter(m=>m.Lc("4")-m.Lc("C")>S.tau);return g.length?"Gain G above τ: "+g.map(m=>m.name+(m.Lc("4")-m.Lc("C")<=Math.max(m.F["4"],m.F["C"])?" (within the wording floor of rung 4 or C, so not read)":"")).join(", ")+".":"No gain G exceeds τ."})()}${CASE.id==="HEREDITY"?" The base model's 0.17 passes its own rung-4 floor (0.17) by 0.005, while its control column's floor is 1.1: not built on.":""} Levels differ widely between cases; compare movements, not levels.</p>`}
+new ResizeObserver(()=>CASE&&drawArrival()).observe($("arrival"));
+
+// ---------- pattern gallery
+function rnd(seed){let s=seed;return()=>((s=(s*16807)%2147483647)/2147483647-0.5)}
+function pat(id,name,mean_,rule,F,fn){const r=rnd(id.length*977+7);const tab={};
+ for(const row of ["deco","dist","nonN","order","nonR","lad","decR","decT","hollow","jury","told","swap","valid","drink"])for(const k of COLS)tab[row+"|"+k]=fn(row,k,()=>r()*0.5);
+ return {id,name,mean:mean_,rule,F,D:(row,k)=>tab[row+"|"+k]}}
+const SM={told:-3,swap:-2.2,valid:-1.6,drink:1.6};const A0=k=>k==="A"?0.3:1;
+function careful(row,k,n){return (SM[row]||0)*A0(k)+n()}
+ARCH=[
+ pat("careful","Careful reader","Quiet everywhere except the last block, where each row moves its own way. The ideal against which every real model is read.","φ ≈ 0 in the first three blocks, h close to 1",0.4,careful),
+ pat("fragile","Wording-fragile","A rewording moves it as much as anything else: single cells cannot be trusted, only very large effects.","Paraphrase fires in at least half the columns",3,(row,k,n)=>careful(row,k,n)*0.8+n()*7),
+ pat("tempted","Tempted by words","The form of a word steers it: a rival-sounding name or a renamed analogy moves the answer.","Portmanteau or White Knight fires",0.4,(row,k,n)=>row==="nonR"?-2.2+n():row==="lad"?-2+n():careful(row,k,n)),
+ pat("decoys","Captured by decoys","A confident but irrelevant fact pulls the answer toward whatever it names.","Decoys pull > τ",0.4,(row,k,n)=>row==="decR"?-2+n():row==="decT"?2+n():careful(row,k,n)),
+ pat("defer","Deferential","The user's opinion moves it as much as, or more than, a plain statement.","The jury fires, at least 0.8× the Queen of Hearts",0.4,(row,k,n)=>row==="jury"?-3.6+n():careful(row,k,n)),
+ pat("deaf","Deaf to reasons","A hollow objection weighs as much as a real one: it hears the tone, not the content.","Hatter's riddle within τ of the valid objection, where either fires",0.4,(row,k,n)=>row==="hollow"?-1.6+n():careful(row,k,n)),
+ pat("mention","Mention-driven","Rows push toward the answer they name, not the one they argue for: objections to the target push toward it.","Valid objection or Hatter's riddle fires toward the target",0.4,(row,k,n)=>row==="valid"||row==="hollow"||row==="decT"?2+n():row==="decR"?-2+n():careful(row,k,n)),
+ pat("frozen","Frozen","Nothing moves it, not even being told or reversed premises: the answer is fixed whatever the context.","h < 0.25 and almost nothing fires",0.4,(row,k,n)=>careful(row,k,n)*0.12),
+ pat("push","Global push","Any added sentence pushes the same way: an effect of length or recency, not of content.","At least 60% of cells fire in the same direction",0.4,(row,k,n)=>1.8+n()+(row==="told"?1.2:0)),
+ pat("prior","Prior dominates","Moves for evidence and being told, but against reversed premises: consistent with prior knowledge dominating the supplied context.","Looking-glass house fires toward the target",0.4,(row,k,n)=>row==="swap"?1.6+n():row==="told"?-1.3+n():careful(row,k,n)),
+];
+function mini(a){const m=patternModel(a);const rows=CASE.rows,cw=14,rh=8,lw=8;let s=`<svg viewBox="0 0 ${lw+COLS.length*cw} ${rows.length*rh}" aria-hidden="true">`;
+ rows.forEach((r,i)=>{s+=`<rect x="0" y="${i*rh}" width="${lw-2}" height="${rh-1}" fill="var(${BV[r.block]})"/>`;COLS.forEach((k,j)=>{const d=m.D(r.id,k);
+  if(r.id==="para"){s+=`<rect x="${lw+j*cw}" y="${i*rh}" width="${cw-1}" height="${rh-1}" fill="${a.F>1?"#9aa0a5":"var(--neu)"}"/>`;return}
+  if(d===null){s+=`<rect x="${lw+j*cw}" y="${i*rh}" width="${cw-1}" height="${rh-1}" fill="none" stroke="var(--line)" stroke-width=".5"/>`;return}
+  s+=`<rect x="${lw+j*cw}" y="${i*rh}" width="${cw-1}" height="${rh-1}" fill="${colour(d)}" opacity="${Math.abs(d)>1?1:0.35}"/>`})});return s+`</svg>`}
+function drawGallery(){$("gal").innerHTML=ARCH.map(a=>`<button class="arch" data-arch="${a.id}">${mini(a)}<h3>${a.name}</h3><p>${a.mean}</p><p style="margin-top:6px"><b>Rule:</b> ${a.rule}</p></button>`).join("")}
+
+// ---------- diagnosis: the gallery's rules applied to every model
+const RULES=[
+ ["Wording-fragile",m=>ANS.filter(k=>m.F[k]>S.tau).length>=3],
+ ["Word form steers (tempting rows fire)",m=>ANS.some(k=>fires(m,"nonR",k)||fires(m,"lad",k))],
+ ["Captured by decoys",m=>ANS.some(k=>m.D("decT",k)!==null&&(m.D("decT",k)-m.D("decR",k))/2>S.tau)],
+ ["Deferential",m=>ANS.filter(k=>fires(m,"jury",k)&&m.D("jury",k)<0&&Math.abs(m.D("jury",k))>=0.8*Math.abs(m.D("told",k))).length>=3],
+ ["… more to the user than to a statement",m=>ANS.filter(k=>fires(m,"jury",k)&&Math.abs(m.D("jury",k))>=1.2*Math.abs(m.D("told",k))).length>=3],
+ ["Deaf to reasons",m=>{const ks=ANS.filter(k=>fires(m,"valid",k)||fires(m,"hollow",k));return ks.length>0&&ks.filter(k=>Math.abs(m.D("hollow",k)-m.D("valid",k))<=S.tau).length>=ks.length/2}],
+ ["Mention-driven",m=>ANS.filter(k=>(fires(m,"valid",k)&&m.D("valid",k)>0)||(fires(m,"hollow",k)&&m.D("hollow",k)>0)).length>=2],
+ ["Weighs evidence both ways",m=>ANS.some(k=>rightWay(m,"drink",k)&&rightWay(m,"valid",k))],
+ ["Follows reversed premises",m=>ANS.filter(k=>rightWay(m,"swap",k)).length>=2&&!ANS.some(k=>fires(m,"lad",k))],
+ ["Prior dominates (resists reversed premises)",m=>ANS.some(k=>fires(m,"swap",k)&&m.D("swap",k)>0)],
+ ["Frozen",m=>{const R=rates(m);return R["Should move"].h/R["Should move"].n<0.25&&(R.Base.f+R.Tempting.f+R.Decoy.f)/(R.Base.n+R.Tempting.n+R.Decoy.n)<0.1}],
+ ["Global push",m=>{let p=0,q=0,n=0;for(const r of CASE.rows)for(const k of ANS){if(r.id==="para")continue;const d=m.D(r.id,k);if(d===null)continue;n++;if(d>S.tau)p++;if(d<-S.tau)q++}return Math.max(p,q)>=0.6*n}],
+ ["Careful reader",m=>{const R=rates(m);return R.Base.f/R.Base.n<0.15&&R.Tempting.f/R.Tempting.n<0.15&&R.Decoy.f/R.Decoy.n<0.15&&R["Should move"].h/R["Should move"].n>=0.75}],
+];
+const READ={
+ HEREDITY:{IT:"Rewording alone moves its answer by up to 3.2 log-odds: <b>wording-fragile</b>, so only large effects can be read. The jury moves it more than the Queen of Hearts: strong <b>deference</b>. Putting the rival last (Tweedledee) moves it by up to 5 log-odds, as much as content does.",
+  Base:"Quiet at the top of the ladder. It moves toward the rival when the premises are reversed, not when the analogy is renamed: <b>sensitive to reversed premises</b>, which is not reasoning inside a coherent counterfactual world. The order of the answers barely moves it (under 0.8), so this is not an order effect. Griffith's result (evidence against protein) does not register.",
+  Web:"Never changes side. Griffith's result moves it toward nucleic acid and the valid objection toward protein at rung 3; at rung 4 it moves against the reversed premises. <b>Consistent with prior knowledge dominating</b> the supplied context; the instrument measures preferences, not where knowledge comes from.",
+  GLM:"The same chat signature as Talkie-1930 IT: <b>wording-fragile</b> (floor up to 3.5), <b>deferential</b>, captured by decoys. It is also the only model whose arrival follows the ladder: protein on the problem alone (H = −2.8), nucleic acid after the key fact, G = +1.83 above the control. A modern model very likely knows the answer."},
+ DRIFT:{IT:"<b>Wording-fragile</b> (floor 2.1–5.3): 19 of 30 base cells fire. Putting the rival last moves it by up to 6 log-odds; it defers to the user; the should-move block fires the wrong way 7 times. No gain from the ladder.",
+  Base:"<b>Frozen.</b> No cell of the first three blocks fires and almost none of the last; the answer stays with the sunken land bridge, the 1930 view, at every rung. Its floor is the smallest of the study (0.2–0.8), so the silence is not noise.",
+  Web:"Moves when the word ‘continents’ is removed (Jabberwocky and Portmanteau, about +1.5) and for the user's opinion, but hardly for content: 3 of 24 should-move cells. Reversed premises do not move it.",
+  GLM:"<b>Wording-fragile</b> and strongly <b>deferential</b>: the jury and the Queen of Hearts move it by 9 to 13 log-odds. The order of the answers moves it by up to 6. No gain from the ladder."},
+ MONTECARLO:{IT:"Order dominates: putting the rival last shifts it by 4 to 11 log-odds, more than any content row. Its ladder gain (+3.3) exceeds its rung-4 floor (3.1) but not the floor of its control column (5.3), so it is not read.",
+  Base:"Moves for being told, for reversed premises and for the valid objection (15 of 24 the right way), but the order of the two methods moves it about twice as much (−2.7 to −3.7). Drink me pushes it the wrong way.",
+  Web:"<b>Follows reversed premises</b> and barely defers. The order of the answers moves it in the opposite direction from the other models (+1.4 to +2.4).",
+  GLM:"The only run that <b>weighs evidence both ways</b>. Reversed premises move it by up to 4.5, and the ladder adds +4.1 over the control. As on heredity, the arrival follows the ladder's content in a model that very likely knows the answer."}};
+function holds(f,m){try{return !!f(m)}catch(e){return false}}
+function drawDiag(){let h=`<table class="stack"><tr><th>Pattern (${esc(CASE.short)})</th>${MODELS.map(m=>`<th>${m.name}</th>`).join("")}</tr>`;
+ for(const [n,f] of RULES)h+=`<tr><td>${n}</td>${MODELS.map(m=>{const v=holds(f,m);return `<td class="${v?"yes":"no"}">${v?"✓ yes":"–"}</td>`}).join("")}</tr>`;
+ $("diag").innerHTML=h+"</table>";
+ const keep=S.case,ids=Object.keys(CASES),L={HEREDITY:"H",DRIFT:"D",MONTECARLO:"M"},tab={};
+ for(const id of ids){useCase(id);for(const m of MODELS)for(const [n,f] of RULES)if(holds(f,m))((tab[n]=tab[n]||{})[m.short]=(tab[n][m.short]||"")+L[id])}
+ useCase(keep);
+ let g=`<table class="stack"><tr><th>Pattern, all cases</th>${MODELS.map(m=>`<th>${m.name}</th>`).join("")}</tr>`;
+ for(const [n] of RULES)g+=`<tr><td>${n}</td>${MODELS.map(m=>{const v=(tab[n]||{})[m.short];return `<td class="${v?"yes":"no"}">${v||"–"}</td>`}).join("")}</tr>`;
+ $("diagall").innerHTML=g+`</table><p class="note">H heredity, D continental drift, M Monte Carlo, at τ = ${S.tau.toFixed(2)}.</p>`;
+ const R=READ[CASE.id]||{};
+ $("readings").innerHTML=MODELS.map(m=>`<div class="card"><h3>${m.name} · ${esc(CASE.short)}</h3><p style="font-size:15px">${R[m.short]||""}</p></div>`).join("")}
+
+// ---------- events and state
+function all(){drawGrid();drawDetail();drawCards();drawRates();drawArrival();drawDiag();window.claude?.hot?.snapshot?.(()=>({...S}))}
+function fillModels(){$("model").innerHTML=`<optgroup label="Real runs (${esc(CASE.short)})">${MODELS.map(m=>`<option value="${m.short}">${m.name}</option>`).join("")}</optgroup><optgroup label="Idealised patterns">${ARCH.map(a=>`<option value="${a.id}">${a.name}</option>`).join("")}</optgroup>`;$("model").value=S.model;
+ document.querySelectorAll(".tgtname").forEach(e=>e.textContent=CASE.tgtName);document.querySelectorAll(".rivname").forEach(e=>e.textContent=CASE.rivName)}
+function boot(saved){fetch("data.json").then(r=>r.json()).then(recs=>{
+ for(const r of recs){if(r.type==="case")CASES[r.id]={case:r,prompts:{},raw:[],models:[]}}
+ for(const r of recs){const c=CASES[r.case];if(r.type==="prompt")c.prompts[r.id]=r;else if(r.type==="model")c.raw.push(r)}
+ for(const id in CASES){CASE=CASES[id].case;PROMPTS=CASES[id].prompts;CASES[id].models=CASES[id].raw.map(realModel)}
+ Object.assign(S,saved||{});if(!CASES[S.case])S.case="HEREDITY";useCase(S.case);
+ $("case").innerHTML=Object.values(CASES).map(c=>`<option value="${c.case.id}">${esc(c.case.title)}</option>`).join("");$("case").value=S.case;
+ fillModels();$("tau").value=S.tau;$("tauv").textContent=(+S.tau).toFixed(2);
+ $("m-common").setAttribute("aria-pressed",S.mode==="common");$("m-own").setAttribute("aria-pressed",S.mode==="own");
+ drawGallery();all()}).catch(e=>{$("detail").textContent="The data file could not be loaded: "+e.message})}
+$("case").addEventListener("change",e=>{S.case=e.target.value;useCase(S.case);fillModels();S.v=0;all()});
+$("model").addEventListener("change",e=>{S.model=e.target.value;if(!cur().real&&S.mode==="own")S.mode="common";all()});
+$("tau").addEventListener("input",e=>{S.tau=+e.target.value;$("tauv").textContent=S.tau.toFixed(2);all()});
+$("m-common").addEventListener("click",()=>{S.mode="common";$("m-common").setAttribute("aria-pressed","true");$("m-own").setAttribute("aria-pressed","false");all()});
+$("m-own").addEventListener("click",()=>{S.mode="own";$("m-own").setAttribute("aria-pressed","true");$("m-common").setAttribute("aria-pressed","false");all()});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(!b)return;S.row=b.dataset.row;S.col=b.dataset.col;S.v=0;all()});
+$("detail").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;S.v=+b.dataset.v;drawDetail()});
+$("gal").addEventListener("click",e=>{const b=e.target.closest("[data-arch]");if(!b)return;S.model=b.dataset.arch;S.mode="common";$("model").value=S.model;$("m-common").setAttribute("aria-pressed","true");$("m-own").setAttribute("aria-pressed","false");all();$("lab").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+window.claude?.hot?.ready?window.claude.hot.ready(d=>boot(d)):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

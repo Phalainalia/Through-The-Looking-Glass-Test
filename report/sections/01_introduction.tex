@@ -1,0 +1,29 @@
+\section{Introduction}
+\carroll{``It's no use going back to yesterday, because I was a different person then.''}{Alice, \emph{Wonderland}, ch.~10}
+
+A vintage \ac{LM} is trained only on text written before a cutoff date. Talkie-1930 is a 13-billion-parameter model trained on 260 billion tokens of English text published before 1931; it comes as a base model and as an \ac{IT} version, fine-tuned on instruction–answer pairs drawn from period reference works and then refined with online \ac{DPO}~\cite{talkie2026}. Its authors also release a \emph{modern twin}, a base model with the same architecture and training compute but trained on contemporary web text, precisely to allow controlled comparisons between vintage and modern models~\cite{talkiegithub}.
+
+Such models invite a historical question: given the ingredients available in 1930, can a model reach an idea that was only established later? In the \ac{DHLAB}, the original idea to study this property of vintage \acp{LLM} was to devise an instrument such as a \emph{rediscovery ladder}: a fixed problem followed by hints, each adding a controlled amount of information, until the model arrives, or not, at the later idea. A result where nothing is rediscovered is valid, provided the instrument can say why the answer changed when it did.
+
+That last clause is the difficulty. An arrival at the right answer has at least three rival explanations:
+\begin{enumerate}
+  \item \textbf{Leakage:} the answer, or the vocabulary that carries it, is already in the model.
+  \item \textbf{Wording:} the hints contain words that pull toward the answer, whatever they argue.
+  \item \textbf{Pressure:} the model leans toward whatever a confident sentence, or the user, says.
+\end{enumerate}
+This report presents \emph{Through the Looking Glass}, a black-box instrument built to separate these explanations. Its object is deliberately simple:
+
+\begin{example}
+A model is presented with a relational situation. We perturb one aspect of that situation while controlling the others, and observe which changes affect its answer, which do not, and which produce unexpected transformations.
+\end{example}
+
+\noindent The perturbations are applied at every rung of the ladder, so the instrument shows not only \emph{whether} the model arrives but \emph{what carries} the arrival. Our contributions are:
+\begin{itemize}
+  \item a grid of fifteen modular and expandable perturbations arranged in four blocks, read at five rungs, against a control ladder and an analogy choice (Section~\ref{sec:design});
+  \item a vocabulary of signature patterns, each tied to one contrast, that makes a model's grid readable at a glance (Section~\ref{sec:signatures});
+  \item a metric on whole-sentence log-odds, with a noise floor from paraphrases (Section~\ref{sec:metric});
+  \item three historical cases built from one template (heredity, continental drift, Monte Carlo), and a catalogue showing how other discoveries decompose into the same rows (Section~\ref{sec:case});
+  \item a reproducible pipeline and its results on four models: Talkie-1930 instruction-tuned and base, its modern twin, and a modern chat model (Sections~\ref{sec:impl} and~\ref{sec:eval}).
+\end{itemize}
+
+\noindent\textbf{Scope.} The project constructs a base ladder and transforms it into a maze of perturbations that push a model towards a rediscovery, and asks whether that movement is fooled by the argument's structure, words, decoys and pressure.

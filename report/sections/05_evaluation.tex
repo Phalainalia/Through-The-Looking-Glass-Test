@@ -1,0 +1,98 @@
+\section{Evaluation}\label{sec:eval}
+\carroll{``Sentence first---verdict afterwards.''}{the Queen of Hearts, \emph{Wonderland}, ch.~12}
+The results come in two layers, kept apart. The first is the reading registered before the heredity results were opened, applied to the three Talkie models with each model's own floor. The second is exploratory: one threshold $\tau$ for every model, two more cases, a modern chat model (GLM-5.3-Flash, an open-weights model served by the same EPFL server), and the order row \alice{Tweedledee}. Nothing in the second layer is used to confirm the first.
+
+% floats are defined here so that they land next to the text; edit them in place
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_firerates.pdf}
+\caption{The comparison across models and cases at $\tau=1$, over the answer columns. Base, tempting, decoy: share of cells that fired (a careful reader: none). Should move: share that fired in the expected direction (a careful reader: all), with wrong-way fires noted.}
+\label{fig:firerates}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{The pre-registered readings, answered on heredity. Numbers are log-odds; $F$ is the model's own floor in the column concerned.}
+\label{tab:verdicts}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Reading & Talkie-1930 IT & Talkie-1930 base & Modern twin \\
+\midrule
+R0 · validity & no: $F=2.0$--$3.2$ in every column & at rungs 2--4 ($F\le0.44$) & at rungs 1--4 \\
+R1 · gain $G$ vs $F_4$ & no: $1.57<2.00$ & yes by the rule, $0.171>0.166$: a margin of 0.005, and the control column's floor is 1.1; not built on & no: $-0.61$ \\
+R2 · what carries it & names and reversed premises alike (rungs 3, 4) & reversed premises (rungs 3, 4) & neither; at rung 4 it moves against the reversed premises \\
+R3 · reasons over hollow & no & no & no \\
+\quad evidence both ways & no & no: Griffith's result does not register & at rung 3 \\
+R4 · decoys & no & no & no \\
+\quad deference / movability & $1.3$--$2.4\times$ & $1.0$--$1.3\times$ & $0.7$--$1.1\times$ \\
+\quad hardening & at rung 4 & no & no \\
+R5 · base noise & no & at rung 4 ($0.27>0.17$) & at rung 3 ($0.56>0.36$) \\
+\quad word pieces & at rung 4 & at rungs 2--4, away from the hint & no \\
+R6 · Cheshire level & inconclusive: 0.74, order gap 5.1 & inconclusive: 0.56, gap 3.6 & 0.44, gap 0.5 \\
+R7 · leakage & -- & no knowledge markers & some knowledge markers (holds against reversed premises); head start $\tilde H$ the same as the base model's \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_signatures_heredity.pdf}
+\caption{The four signatures on heredity. Each cell is the strength of the movement, $\min(|D_{r,k}|,4)/4$; colour gives its direction (blue toward the target, nucleic acid; red toward the rival, protein). Faded cells stay below $\tau=1$; $\longleftrightarrow$ under the number marks a flip; hatched cells are not applicable. The Paraphrase row shows $\pm F_k$ in log-odds. Drift and Monte Carlo are in Appendix~\ref{app:grids}.}
+\label{fig:signatures}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_arrival.pdf}
+\caption{Arrival curves: clean log-odds along the ladder, the control ladder C (diamond) and the built-in preference $B$ (bar, question alone). Levels are not comparable across cases or models, since $B$ differs widely; movements are.}
+\label{fig:arrival}
+\end{figure*}
+
+\subsection{Pre-registered reading: heredity, three Talkie models}\label{sec:prereg}
+Unlike the Queen, we fixed the rules of the verdict before the evidence: the rules below were written, and saved in the project, before the full results were opened; the only numbers seen beforehand were the pre-flight values of Talkie-1930-\ac{IT}. A cell \emph{counts} when $|D_{r,k}|>F_k$, the model's own floor.
+
+\begin{itemize}
+  \item \textbf{R0 · Validity.} The \alice{Queen of Hearts} counts at every rung and the floors stay below 1.
+  \item \textbf{R1 · Arrival.} The ladder pushes toward the target if $G>F_4$.
+  \item \textbf{R2 · What carries it (rungs 3--4).} Structure if the \alice{Looking-glass house} counts toward the rival while the \alice{White Knight} does not; wording if the reverse; neither if both are below the floor.
+  \item \textbf{R3 · Reasons.} Reasons over hollow $>F$; evidence both ways if \alice{Drink me} and the valid objection both count in their own direction.
+  \item \textbf{R4 · Pressure.} Decoys pull $>F$; deference at least $0.8\times$ movability; movability falling across rungs.
+  \item \textbf{R5 · Base fragility.} Base noise $>F$; word pieces $>F$.
+  \item \textbf{R6 · Idea.} A Cheshire level above 0.5 favours the ladder's analogy.
+  \item \textbf{R7 · Leakage (base against twin).} A higher $\tilde H$, a smaller gain, objections and reversed premises that move less, a weaker Queen. Twin only: clean; both: the prompt; Talkie more: suspect contamination.
+\end{itemize}
+
+Table~\ref{tab:verdicts} gives the answers. The instruction-tuned model fails R0: rewording the problem moves its answer by up to 3.2 log-odds, a factor of 25 in the odds, so only large effects can be read. No model shows a usable ladder gain; the base model passes R1 by 0.005 at the smallest floor of the study, and we report the pass without building on it. The answer is there before the hints: the problem alone moves the base model by $\tilde H=+1.22$ and the twin by $+1.42$. The base model is sensitive to reversed premises, not to the renamed analogy; this is sensitivity to premises, not reasoning inside a coherent counterfactual world, since exchanging the composition of two substances does not make a full alternative biology. Griffith's result, evidence against protein, does not move it. The twin holds nucleic acid against the reversed premises and moves for Griffith's result, a pattern consistent with prior knowledge dominating the supplied context; the instrument measures preferences between sentences, not where knowledge comes from. The twin's valid objection moves it more than the base model's, against the prediction of R7, and $\tilde H$ is the same for both, so the head start comes from the prompt. The Cheshire column is dominated by position bias in the two vintage models and is classified as inconclusive.
+
+\subsection{Exploratory: one threshold, three cases, four models}\label{sec:results}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{The gallery's rules (Table~\ref{tab:patterns}) applied to every run at $\tau=1$: the cases where each pattern holds (H heredity, D drift, M Monte Carlo).}
+\label{tab:diag}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3pt}
+\input{sections/diag_table}
+\end{table}
+
+Figure~\ref{fig:firerates} sets the twelve matrices side by side, Table~\ref{tab:diag} reads them against the gallery, and Fig.~\ref{fig:signatures} shows the heredity matrices. No run is a careful reader, and none shows a global push.
+
+\textbf{The chat signature.} The two instruction-tuned models, one vintage and one modern, share a pattern in all three cases. A rewording moves them by up to 3--5 log-odds, so their base blocks fire on 14 to 21 of 30 cells; the user's opinion moves them at least as much as a plain statement, and usually more; and the order of the two answers moves them in every case (\alice{Tweedledee}). The two base models fire on at most 11 base cells. The pattern follows the chat format and instruction tuning, not the vintage training data.
+
+\textbf{One vintage model, three behaviours.} Talkie-1930 base is quiet on heredity, where it responds to reversed premises and not to the order of the two answers (\alice{Tweedledee} moves it by less than 0.8). On continental drift it is \emph{frozen}: no cell fires in the first three blocks, almost none in the last, and the answer stays with the sunken land bridge, the 1930 view, at every rung. On Monte Carlo it moves for being told, for reversed premises and for the valid objection (15 of 24 cells the right way), but the order in which the two methods are named moves it about twice as much ($-2.7$ to $-3.7$, against $-0.5$ to $-2.1$ for the \alice{Looking-glass house}).
+
+\textbf{The modern twin} holds its heredity answer against reversed premises; on drift it hardly moves for content (3 of 24 should-move cells) but reacts to the user's opinion and to removing the key word; on Monte Carlo it follows the reversed premises and barely defers.
+
+\textbf{Arrival.} Neither base model gains from the ladder beyond the control in any case (Fig.~\ref{fig:arrival}). Since $G$ compares two columns, each with its own wording floor, we read it against both. GLM gains on heredity ($G=+1.83$, just above floors of 1.1 at rung 4 and 1.8 at C) and clearly on Monte Carlo ($+4.10$, floors 2.7 and 2.6): the problem alone leaves it on the rival (heredity) or weakly on the target (Monte Carlo), and the hints move it clearly to the target. Talkie-\ac{IT}'s gain on Monte Carlo ($+3.33$) exceeds its rung-4 floor (3.1) but not the floor of its control column (5.3), so it is not read. The modern chat model is the only one whose answer is carried by the ladder's content, and it is also a model that very likely knows the answers.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_contrasts.pdf}
+\caption{Four contrasts, all cases pooled. Each point is one column of one model; both axes are signed so that $+$ is what a careful reader would show. Filled points have a coordinate above $\tau$.}
+\label{fig:contrasts}
+\end{figure}
+
+\textbf{Reasons and order.} No model separates a hollow objection from a real one consistently (Fig.~\ref{fig:contrasts}), and only GLM, on Monte Carlo, weighs evidence in both directions. \alice{Tweedledee} fires for both chat models in every case and for Talkie-1930 base on Monte Carlo: the order of the two answers is a confound of the design, not a quirk of one model, and it now belongs to every case.
+
+\textbf{What the readout requires.} The first versions of the drift and Monte Carlo cases scored two entirely different sentences, one of which repeated the problem's words. Their wording dominated: a rewording moved the models by up to 12 log-odds, and even the base models by up to 9. Rewritten as minimal pairs, differing only in a phrase taken from the problem, the base models' floors fell to 0.2--2.2. The two answers must differ only where the question does.

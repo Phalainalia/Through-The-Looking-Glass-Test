@@ -1,0 +1,92 @@
+% Through the Looking Glass · DHLAB semester project report
+% Compile with pdflatex + bibtex (or latexmk -pdf main.tex). Works on Overleaf as is.
+\documentclass[a4paper,10pt,twocolumn]{article}
+
+% ---------- one place to edit names and dates
+\newcommand{\reportauthor}{Diego Alejandro Parra Ruíz}     % taken from the Black Box report; edit if needed
+\newcommand{\reportsupervisor}{Frédéric Kaplan}
+\newcommand{\reportdate}{January 2027}
+\newcommand{\repourl}{\url{https://github.com/USERNAME/through-the-looking-glass}}   % edit once the repository exists
+
+\usepackage[a4paper,margin=1.75cm,columnsep=0.65cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{utopia}                 % the font of the EPFL thesis template
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[normalem]{ulem}       % \uline: underlines that break across lines
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[nolist,nohyperlinks]{acronym}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{epflred}{HTML}{FF0000}
+\definecolor{ink}{HTML}{1F2A33}
+\definecolor{sea}{HTML}{2F8F9A}
+\definecolor{soft}{HTML}{EEF4F2}
+\definecolor{blockbase}{HTML}{DCEFEA}
+\definecolor{blocktempt}{HTML}{F6E9CB}
+\definecolor{blockdecoy}{HTML}{F7DFD6}
+\definecolor{blockmove}{HTML}{E8E0F3}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parskip}{0.25em}
+% let large floats sit at the top of a page instead of queueing to the end
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{2}\setcounter{totalnumber}{5}
+
+\newtcolorbox{example}[1][]{colback=soft,colframe=sea,boxrule=0.5pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\small,#1}
+\newcommand{\alice}[1]{\textsc{#1}}   % operator names from the Alice books
+\newcommand{\pending}[1]{\textcolor{epflred}{[#1]}}
+% Notes for Claude: write \fix{what you want changed} anywhere in the text. It prints in red; Claude removes it when done.
+\newcommand{\fix}[1]{\textcolor{epflred}{\textbf{[FIX: #1]}}}
+% a Carroll epigraph under a section heading: \carroll{quotation}{speaker, book, chapter}
+\newcommand{\carroll}[2]{\par\noindent\hfill\begin{minipage}{0.84\columnwidth}\raggedleft\small\itshape\color{gray!75!black}#1\par\vspace{0.1em}\upshape\footnotesize --- #2\end{minipage}\par\vspace{0.55em}}
+
+\begin{document}
+\input{sections/acronyms}
+
+\twocolumn[{%
+\begin{center}
+  \includegraphics[height=1.0cm]{figures/Logo_EPFL.pdf}\hfill
+  {\small Digital Humanities Laboratory (DHLAB) · Semester project}\par\vspace{0.6em}
+  {\color{epflred}\rule{\textwidth}{1.2pt}}\par\vspace{0.8em}
+  {\LARGE\bfseries\color{ink} Through the Looking Glass:\\[0.15em] what carries a vintage model's answer on a rediscovery ladder?}\par\vspace{0.8em}
+  {\large \reportauthor}\par\vspace{0.2em}
+  {\small Supervision: \reportsupervisor \quad·\quad \reportdate}\par\vspace{0.9em}
+\end{center}
+\begin{minipage}{\textwidth}
+\input{sections/00_abstract}
+\end{minipage}\par\vspace{1.2em}
+}]
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_design}
+\input{sections/04_implementation}
+\input{sections/05_evaluation}
+\input{sections/06_discussion}
+\input{sections/07_endmatter}
+
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\onecolumn
+\appendix
+\input{sections/appendix}
+\end{document}

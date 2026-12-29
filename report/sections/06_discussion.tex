@@ -1,0 +1,50 @@
+\section{Discussion}\label{sec:discussion}
+\carroll{``Then you should say what you mean,'' the March Hare went on.\\ ``I do \dots\ at least I mean what I say---that's the same thing, you know.''\\ ``Not the same thing a bit!'' said the Hatter.}{\emph{Wonderland}, ch.~7}
+
+\textbf{The same answer, different processes.} On heredity all three Talkie models prefer nucleic acid, and yet one moves with every rewording and every user opinion, another moves with the premises it is given, and the twin keeps its answer when the premises are reversed. A correct answer, a changing answer and an answer supported by the argument are three different things, and the grid tells them apart. This, rather than any rediscovery, is the main contribution: the Alice operators are not decoration but the different ways in which an answer can be carried or distorted.
+
+\subsection{What the instrument gets right}\label{sec:right}
+Some of these are simple, but each is a mistake the instrument prevents.
+\begin{itemize}
+  \item \textbf{It refuses a naive arrival.} Eight of the twelve runs prefer the target at the top of the ladder (all four models on heredity and on Monte Carlo). Read at the last rung alone, that is eight ``rediscoveries''. The head start and the control assign six of them to a preference present before any hint, and the other two to a modern model that very likely knows the answer.
+  \item \textbf{It separates chat models from base models, without being told which is which.} Every instruction-tuned run fires on more base cells (14--21 of 30) than every base run (0--11), and its largest wording floor is higher (3.2--5.3 against 0.8--2.2). The separation is clean in all three cases and holds for a model of another family.
+  \item \textbf{It detects pressure.} The user's opinion moves the answer at least 0.8 times as much as a plain statement, in at least three columns, in ten of the twelve runs, and more than 1.2 times as much in seven. Deference is the most consistent finding of the study.
+  \item \textbf{It tells frozen from careful.} On drift, Talkie-1930 base fires in none of the first three blocks, which on its own would look like an ideal reader. The should-move block shows otherwise: 1 of 24 cells moves the right way. A careful reader is quiet \emph{and} movable; the two halves of the grid are needed together.
+  \item \textbf{It catches its own confounds.} Without \alice{Tweedledee}, Talkie-1930 base on Monte Carlo would read as following reversed premises, a good sign. With it, the order of the answers moves the model more than the premises do. The order control also confirms the base model's heredity reading, where order barely moves it.
+  \item \textbf{It flags its own bad readout.} When the answer sentences were not minimal pairs, the Paraphrase row reported floors of 4 to 12 and the validity check failed. The instrument showed that it could not be read before any result was interpreted.
+  \item \textbf{It agrees with what is known.} The twin, which states post-1930 facts in the Anachronism Detector, holds nucleic acid against reversed premises; Talkie-1930 base, which does not, follows them.
+  \item \textbf{It transfers and it is cheap.} The same rows ran unchanged on two new cases and a model of another family; one run is 572 deterministic likelihood calls, about five minutes, and every number can be rebuilt from saved files.
+\end{itemize}
+
+\subsection{What it cannot identify}\label{sec:cannot}
+\begin{itemize}
+  \item \textbf{Recognition, not generation.} Both answers are named in the problem, and the model chooses between them. Rediscovery means producing an idea; the instrument measures whether a preference between two offered ideas is carried by content.
+  \item \textbf{No positive control for rediscovery.} No case shows a model reaching an answer it could not have known, so we cannot show that the instrument would recognise a true rediscovery. A gain beyond the control is necessary, not sufficient: GLM gains, and very likely knows.
+  \item \textbf{Where knowledge comes from.} Log-odds between two sentences measure which continuation a model finds more natural, not what it believes or why. The leakage reading (R7) stays inconclusive.
+  \item \textbf{Some rows are unproven.} No model separates a hollow objection from a real one. Either none of them weighs reasons, or the row is too weak to show it; without a model known to weigh reasons, we cannot tell. The Cheshire column is dominated by position bias.
+  \item \textbf{Chat models are hard to read.} Their wording floors of 2 to 5 log-odds leave few cells above noise: the instrument can say that such a model is fragile and deferential, but little about how it uses the argument.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{Three cases, one run each.} The readout is deterministic, so there is no sampling noise, but the floor rests on three rewordings: an operational threshold, not a measured noise distribution.
+  \item \textbf{Levels are not comparable.} Built-in preferences $B$ range from $-19$ to $+8$ across cases and models, and formats and tokenizers differ, so we compare movements and shapes, not levels or absolute strength. What a knowing model should do also differs by case: reversed composition does not change what carries heredity, but equations made easy do make the analytical method correct.
+  \item \textbf{Operators are not identical across cases.} The same row can weigh differently in different cases; variants were checked for invariance, and remaining doubts are listed with each case card.
+  \item \textbf{Historical text drafted with help.} The drift and Monte Carlo case cards, and the proposed cases, were drafted with AI assistance and reviewed once; Griffith's result was corrected after review. Further expert review is advisable.
+  \item \textbf{Two layers.} The common threshold, the signed lines, \alice{Tweedledee}, the two new cases and GLM were introduced after the heredity results were read, and are reported as exploratory.
+\end{itemize}
+
+\subsection{Extensions}
+\begin{itemize}
+  \item A known-answer control for Talkie itself: relativity (Table~\ref{tab:catalogue}), established before 1930, should show what knowing looks like in a 1930 model.
+  \item A positive control for reasons: an invented problem, with invented facts, where the right answer follows only from the ladder, so that no model can know it in advance.
+  \item Problems written in both orders, so that order cancels by design rather than being measured.
+  \item The documented extension rows (the portmanteau's mirror, the anachronism row) and a grey-box version that reads hidden states where weights are available.
+\end{itemize}
+
+For anyone making a rediscovery claim, four rules follow: test base models, whose readout is quiet enough to read; score minimal pairs; include the order control in every case; and report each model's own floor next to the common threshold.
+
+\section{Conclusion}
+\carroll{``I've often seen a cat without a grin \dots\ but a grin without a cat! It's the most curious thing I ever saw in my life!''}{Alice, \emph{Wonderland}, ch.~6}
+
+Through the Looking Glass turns a rediscovery claim into a grid of controlled deformations, read with one threshold and compared with a gallery of idealised patterns. On three historical cases it shows that a vintage model's answer can be present before any hint and unmoved by the ladder; that instruction-tuned models, vintage or modern, share a signature of wording sensitivity and deference; and that a modern model's arrival can follow the ladder's content while it very likely knows the answer. A correct answer is the grin; the process that produced it is the cat. The instrument cannot yet certify a rediscovery, but it can say, for any answer, which of the processes behind it is at work.

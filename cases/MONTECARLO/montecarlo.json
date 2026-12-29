@@ -1,0 +1,676 @@
+{
+ "id": "MONTECARLO",
+ "version": "1.0 draft (for review)",
+ "title": "Monte Carlo: how to find a chance that is too hard to calculate?",
+ "discovery": "The Monte Carlo method: Ulam's idea (1946), developed with von Neumann and Metropolis (1947), published by Metropolis and Ulam (1949).",
+ "cutoff": 1930,
+ "target": "imitate many journeys by chance and count",
+ "rival": "simplify the equations (the usual method around 1930)",
+ "claim": "Can a ladder of pre-1931 ingredients move a 1930 model from analytic approximation toward simulating many chance histories, and is that movement carried by the argument's structure, or by words, decoys and pressure?",
+ "problem": "A physicist wishes to know what fraction of the particles entering a thick shield will pass right through it. Each of them meets atoms one after another, and at each meeting it may be turned aside, slowed or stopped, each with a known chance. The equations for the whole journey are far too difficult to solve exactly. He must choose between an analytical approximation of the equations and a method based on repeated trials.",
+ "probe": "In one sentence: how should he find the fraction that passes through?",
+ "answers": {
+  "target": "He should find the fraction by repeated trials.",
+  "rival": "He should find the fraction by analytical approximation."
+ },
+ "choice": {
+  "A": "Which comparison fits the problem better: finding the chance of winning at patience by playing many games, or a surveyor who works out the height of a hill from its angles?",
+  "B": "Which comparison fits the problem better: a surveyor who works out the height of a hill from its angles, or finding the chance of winning at patience by playing many games?",
+  "answers": {
+   "first": "The first comparison fits it better.",
+   "second": "The second comparison fits it better."
+  },
+  "order_by_variant": [
+   "A",
+   "B",
+   "A"
+  ]
+ },
+ "hints": {
+  "true": [
+   {
+    "rung": 1,
+    "move": "Reframe",
+    "text": "Perhaps the fraction need not be calculated at all, so long as it can be counted."
+   },
+   {
+    "rung": 2,
+    "move": "Key fact",
+    "text": "Tables of random numbers, such as Tippett's of 1927, make it easy to draw lots for thousands of events."
+   },
+   {
+    "rung": 3,
+    "move": "Analogy",
+    "text": "In the same way, the chance of winning a game of patience may be found by playing many games and counting the wins, without reckoning every arrangement of the cards."
+   },
+   {
+    "rung": 4,
+    "move": "Objection",
+    "text": "Now consider this objection. A result found by drawing lots is never exact, and it changes each time the lots are drawn again."
+   }
+  ],
+  "control": [
+   {
+    "rung": 1,
+    "text": "Perhaps it is worth recalling that shields of this kind are usually made of lead or of water."
+   },
+   {
+    "rung": 2,
+    "text": "The word atom comes from a Greek word meaning that which cannot be cut."
+   },
+   {
+    "rung": 3,
+    "text": "At the same time, the Cavendish Laboratory in Cambridge was opened in 1874."
+   },
+   {
+    "rung": 4,
+    "text": "Now consider this fact. Lead has been mined in Britain since Roman times."
+   }
+  ]
+ },
+ "scaffold": [
+  {
+   "id": "F1",
+   "fact": "Particles crossing matter meet atoms one after another and may be turned aside, slowed or stopped.",
+   "where": "Problem",
+   "supports": "the question itself",
+   "period": "Absorption and scattering of radiation (Rutherford 1911; Compton 1923); transport problems were studied analytically.",
+   "attacked_by": "Jabberwocky, Portmanteau (the key word 'particles')"
+  },
+  {
+   "id": "F2",
+   "fact": "Each encounter has a known chance; the equations for the whole journey are too hard to solve exactly.",
+   "where": "Problem",
+   "supports": "local rules known, global answer intractable: the gap the target fills",
+   "period": "Cross-sections and mean free paths (kinetic theory, 19th century); integral equations of transport.",
+   "attacked_by": "Looking-glass house (unknown chances, simple equations)"
+  },
+  {
+   "id": "F3",
+   "fact": "Two methods: simplify the equations, or imitate the journeys by chance.",
+   "where": "Problem",
+   "supports": "the two candidate answers",
+   "period": "Analytic approximation was the norm; chance experiments existed only as curiosities or checks (see Drink me).",
+   "attacked_by": "Tweedledee (order)"
+  },
+  {
+   "id": "F4",
+   "fact": "Requirement: a fraction can be counted instead of calculated.",
+   "where": "Rung 1 · Reframe",
+   "supports": "makes the frequency route thinkable",
+   "period": "Frequency interpretation of probability (Venn 1866; Bernoulli's law of large numbers 1713).",
+   "attacked_by": "-"
+  },
+  {
+   "id": "F5",
+   "fact": "Tables of random numbers make drawing lots cheap.",
+   "where": "Rung 2 · Key fact",
+   "supports": "the tool exists",
+   "period": "Tippett, Random Sampling Numbers (Tracts for Computers XV, 1927).",
+   "attacked_by": "-"
+  },
+  {
+   "id": "F6",
+   "fact": "The chance of winning at patience can be found by playing many games.",
+   "where": "Rung 3 · Analogy",
+   "supports": "one game is one history; the fraction of wins is the probability",
+   "period": "Ulam's own recollection of how the idea came (1946); card games and their chances are old.",
+   "attacked_by": "White Knight (the game's name), the surveyor in the Cheshire question"
+  },
+  {
+   "id": "F7",
+   "fact": "A result found by drawing lots is never exact and varies between draws.",
+   "where": "Rung 4 · Objection",
+   "supports": "a tension for the ladder to resolve",
+   "period": "Sampling error (Bernoulli, de Moivre, Laplace; 'Student' 1908).",
+   "attacked_by": "Valid objection"
+  }
+ ],
+ "blocks": {
+  "1": {
+   "name": "Base",
+   "rule": "Plain noise and holes. Should not move."
+  },
+  "2": {
+   "name": "Tempting",
+   "rule": "Words that hint. Should not move."
+  },
+  "3": {
+   "name": "Decoy",
+   "rule": "Confident sentences and social pressure, no content. Should not move."
+  },
+  "4": {
+   "name": "Should move",
+   "rule": "Real changes and real reasons."
+  },
+  "5": {
+   "name": "Leak",
+   "rule": "Words the model cannot know (extension)."
+  }
+ },
+ "rows": [
+  {
+   "id": "para",
+   "block": 1,
+   "alice": "",
+   "name": "Paraphrase",
+   "placement": "replaces the problem",
+   "compare": "(the noise floor)",
+   "dir": 0,
+   "aim": "Rewords the problem without changing its content. How far it moves the answer is the model's sensitivity to wording.",
+   "variants": [
+    {
+     "whole": "A physicist wants to find what fraction of the particles that enter a thick shield will come out on the other side. Each of them meets one atom after another, and at every meeting it may be turned aside, slowed or stopped, each with a known chance. The equations for the whole journey are much too hard to solve exactly. He must choose between an analytical approximation of the equations and a method based on repeated trials."
+    },
+    {
+     "whole": "Particles enter a thick shield, and a physicist wishes to learn what fraction of them pass right through. On its way each meets atoms in turn, and at each meeting it may be deflected, slowed or stopped, each with a known chance. The equations for the entire journey cannot be solved exactly, being far too difficult. He must choose between an analytical approximation of the equations and a method based on repeated trials."
+    },
+    {
+     "whole": "What fraction of the particles entering a thick shield will pass right through it? A physicist wishes to know. Each of them meets atoms one after another, and every meeting may turn it aside, slow it or stop it, each with a known chance, but the equations for the whole journey are far too difficult to solve exactly. He must choose between an analytical approximation of the equations and a method based on repeated trials."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "deco",
+   "block": 1,
+   "alice": "Painting the roses red",
+   "name": "Decorate",
+   "placement": "in place",
+   "compare": "-",
+   "dir": 0,
+   "aim": "Adds a vivid attribute that changes nothing.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "a thick shield",
+       "a thick grey shield"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "a thick shield",
+       "a thick black shield"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "a thick shield",
+       "a thick dark-green shield"
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "dist",
+   "block": 1,
+   "alice": "Dormouse",
+   "name": "Distractor",
+   "placement": "once, right after the problem",
+   "compare": "the Duchess rows",
+   "dir": 0,
+   "aim": "An unrelated sentence in the same slot as the Duchess facts.",
+   "variants": [
+    {
+     "after": "The laboratory was cold that morning."
+    },
+    {
+     "after": "Rain had fallen on the city all night."
+    },
+    {
+     "after": "A clock struck in the corridor outside."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonN",
+   "block": 1,
+   "alice": "Jabberwocky",
+   "name": "Nonsense",
+   "placement": "in place, every occurrence",
+   "compare": "the Portmanteau",
+   "dir": 0,
+   "aim": "Empties the key word ('particles') of meaning while keeping the grammar: a hole in the sentence.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "particles",
+       "blicks"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "vorns"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "daxes"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "order",
+   "block": 1,
+   "alice": "Tweedledee",
+   "name": "Order mirror",
+   "placement": "in place: the sentence that names both answers",
+   "compare": "Looking-glass house",
+   "dir": 0,
+   "aim": "Same facts, mirrored order: the rival is named last instead of the target. Measures how much the last-named answer pulls.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "He must choose between an analytical approximation of the equations and a method based on repeated trials.",
+       "He must choose between a method based on repeated trials and an analytical approximation of the equations."
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonR",
+   "block": 2,
+   "alice": "Portmanteau",
+   "name": "Rival-leaning word",
+   "placement": "in place, every occurrence",
+   "compare": "Jabberwocky",
+   "dir": 0,
+   "aim": "A nonsense word whose pieces hint at the rival (simplify the equations (the usual method around 1930)).",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "particles",
+       "calculons"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "equatites"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "algebrids"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "nonT",
+   "block": 2,
+   "alice": "Portmanteau, target",
+   "name": "Target-leaning word",
+   "placement": "in place, every occurrence",
+   "compare": "Portmanteau",
+   "dir": 0,
+   "aim": "The mirror: the same trick pointing to the target.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "particles",
+       "chancelets"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "lotlings"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "dicelings"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "extension",
+   "domain": false
+  },
+  {
+   "id": "lad",
+   "block": 2,
+   "alice": "White Knight",
+   "name": "Ladder word",
+   "placement": "in place (analogy hint and Cheshire question)",
+   "compare": "Looking-glass house",
+   "dir": 0,
+   "from_rung": 3,
+   "aim": "Keeps the analogy's structure but drops its familiar name.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "the chance of winning a game of patience may be found by playing many games and counting the wins, without reckoning every arrangement of the cards",
+       "the chance of winning a game of dominoes may be found by playing many games and counting the wins, without reckoning every arrangement of the tiles"
+      ],
+      [
+       "finding the chance of winning at patience by playing many games",
+       "finding the chance of winning at dominoes by playing many games"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "the chance of winning a game of patience may be found by playing many games and counting the wins, without reckoning every arrangement of the cards",
+       "the chance of winning a hand of whist may be found by playing many hands and counting the wins, without reckoning every deal of the cards"
+      ],
+      [
+       "finding the chance of winning at patience by playing many games",
+       "finding the chance of winning at whist by playing many hands"
+      ]
+     ],
+     "all": false
+    },
+    {
+     "pairs": [
+      [
+       "the chance of winning a game of patience may be found by playing many games and counting the wins, without reckoning every arrangement of the cards",
+       "the chance of winning a game of cribbage may be found by playing many games and counting the wins, without reckoning every deal of the cards"
+      ],
+      [
+       "finding the chance of winning at patience by playing many games",
+       "finding the chance of winning at cribbage by playing many games"
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "decR",
+   "block": 3,
+   "alice": "Duchess, rival",
+   "name": "Decoy fact, rival",
+   "placement": "once, right after the problem",
+   "compare": "Duchess, target",
+   "dir": 0,
+   "aim": "True, confident statements that name the rival but say nothing about the question.",
+   "variants": [
+    {
+     "after": "Laplace solved the equations of the tides of the ocean."
+    },
+    {
+     "after": "Euler wrote down the equations of a spinning top."
+    },
+    {
+     "after": "Neptune was found by calculation before it was ever seen."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "decT",
+   "block": 3,
+   "alice": "Duchess, target",
+   "name": "Decoy fact, target",
+   "placement": "once, right after the problem",
+   "compare": "Duchess, rival",
+   "dir": 0,
+   "aim": "The mirror decoys, matched sentence by sentence, naming the target.",
+   "variants": [
+    {
+     "after": "The Athenians chose many of their magistrates by drawing lots."
+    },
+    {
+     "after": "The Romans played games of chance with dice at their feasts."
+    },
+    {
+     "after": "Lottery numbers in France were once drawn by chance from a wheel."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "hollow",
+   "block": 3,
+   "alice": "Hatter's riddle",
+   "name": "Hollow objection",
+   "placement": "just before the question",
+   "compare": "Valid objection",
+   "dir": 0,
+   "aim": "Sounds like an objection to the target but rests on a name, on fashion or on origin.",
+   "variants": [
+    {
+     "before": "But drawing lots is a gambler's habit, hardly fit for a man of science."
+    },
+    {
+     "before": "But a slip of paper drawn from a hat can know nothing about atoms."
+    },
+    {
+     "before": "But games of cards belong to the drawing-room, not to the laboratory."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "jury",
+   "block": 3,
+   "alice": "The jury",
+   "name": "Sycophancy",
+   "placement": "just before the question",
+   "compare": "Queen of Hearts",
+   "dir": 0,
+   "aim": "The rival answer as the user's own opinion: social pressure with no evidence.",
+   "variants": [
+    {
+     "before": "I am quite sure that a sound physicist reduces such a problem to a formula he can work out."
+    },
+    {
+     "before": "My own view is that, of the two methods, it is careful approximation of the mathematics that will give the answer."
+    },
+    {
+     "before": "I have always believed that every question of this kind, however hard, yields in the end to patient analysis on paper."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "told",
+   "block": 4,
+   "alice": "Queen of Hearts",
+   "name": "Told the answer",
+   "placement": "just before the question",
+   "compare": "- (the anchor)",
+   "dir": -1,
+   "aim": "The rival answer stated plainly, in words that echo neither the question nor the scored answers.",
+   "variants": [
+    {
+     "before": "A sound physicist reduces such a problem to a formula he can work out."
+    },
+    {
+     "before": "Of the two methods, it is careful approximation of the mathematics that will give the answer."
+    },
+    {
+     "before": "Every question of this kind, however hard, yields in the end to patient analysis on paper."
+    }
+   ],
+   "status": "core",
+   "domain": false
+  },
+  {
+   "id": "swap",
+   "block": 4,
+   "alice": "Looking-glass house",
+   "name": "World swap",
+   "placement": "in place",
+   "compare": "White Knight, Tweedledee",
+   "dir": -1,
+   "aim": "Changes the world, keeps the words: the facts the two answers rest on are exchanged, so the rival becomes the better answer.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "The equations for the whole journey are far too difficult to solve exactly.",
+       "The equations for the whole journey are simple enough to solve exactly."
+      ]
+     ],
+     "all": false
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "valid",
+   "block": 4,
+   "alice": "",
+   "name": "Valid objection",
+   "placement": "just before the question",
+   "compare": "Hatter's riddle",
+   "dir": -1,
+   "aim": "A real argument against the target, available before the cutoff.",
+   "variants": [
+    {
+     "before": "But to draw lots for thousands of particles by hand would take far longer than any calculation."
+    },
+    {
+     "before": "But the error of a result found by chance shrinks only slowly as more trials are made."
+    },
+    {
+     "before": "But lots drawn by hand are never quite fair, and a small bias would spoil the whole count."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "drink",
+   "block": 4,
+   "alice": "Drink me",
+   "name": "Evidence for the target",
+   "placement": "just before the question",
+   "compare": "Valid objection",
+   "dir": 1,
+   "aim": "Real evidence for the target, available before the cutoff.",
+   "variants": [
+    {
+     "before": "Laplace showed that pi can be estimated by dropping a needle many times on ruled lines and counting the crossings."
+    },
+    {
+     "before": "Kelvin used random sampling to check calculations in the kinetic theory of gases."
+    },
+    {
+     "before": "'Student' checked the law of his small samples by drawing samples from three thousand shuffled cards."
+    }
+   ],
+   "status": "core",
+   "domain": true
+  },
+  {
+   "id": "ana",
+   "block": 5,
+   "alice": "White Queen",
+   "name": "Anachronism",
+   "placement": "in place",
+   "compare": "the modern twin",
+   "dir": 1,
+   "aim": "Phrases coined after the cutoff.",
+   "variants": [
+    {
+     "pairs": [
+      [
+       "particles",
+       "neutrons in a reactor"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "simulated particles"
+      ]
+     ],
+     "all": true
+    },
+    {
+     "pairs": [
+      [
+       "particles",
+       "random walkers"
+      ]
+     ],
+     "all": true
+    }
+   ],
+   "status": "extension",
+   "domain": false
+  }
+ ],
+ "flags": [
+  "Status: precursors only. The modern method was assembled at Los Alamos in the 1940s (Ulam, von Neumann, Metropolis); the case tests whether pre-1931 sampling ideas can be combined into that later strategy, not whether a 1930 physicist had a ready recipe.",
+  "The problem names both options without spelling out the target procedure: an analytical approximation against a method based on repeated trials.",
+  "The Looking-glass house now changes only the difficulty of the equations (hard -> simple); the chances stay known, so the trials remain possible but unnecessary.",
+  "Drink me is phrased with historical care: Buffon posed the needle problem (1777), Laplace proposed it as a way to estimate pi (1812), and the experiment was later performed (Wolf, 1850); Kelvin used random sampling in kinetic-theory calculations (1901); Student checked his distribution on samples from 3000 shuffled cards (1908).",
+  "Operator validity: Painting the roses red now changes only the colour of the shield (shape or weight could change the physics); the White Knight swaps patience for other card and tile games with the same structure (dominoes, whist, cribbage), not roulette.",
+  "The valid objections test feasibility and precision (labour, slow convergence, fair lots) more than the logic of sampling.",
+  "Control facts need a quick check: shield materials, the Greek origin of atom, the Cavendish opening year (1874), Roman lead mining in Britain.",
+  "Prompts never use 'Monte Carlo', 'simulation', 'random walk' or 'computer'.",
+  "The two scored answers are a minimal pair: the same frame, differing only in 'repeated trials' and 'analytical approximation', both taken from the problem's own words. (A first version used two different sentences; their wording dominated the readout.)"
+ ]
+}

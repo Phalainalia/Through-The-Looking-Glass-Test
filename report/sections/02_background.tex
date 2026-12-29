@@ -1,0 +1,41 @@
+\section{Background and inspirations}\label{sec:background}
+\carroll{``I can't explain \emph{myself}, I'm afraid, sir \dots\ because I'm not myself, you see.''}{Alice to the Caterpillar, \emph{Wonderland}, ch.~5}
+
+\subsection{What Talkie responds to: the black-box bench}\label{sec:bench}
+The instrument grew out of an earlier bench~\cite{blackbox2026} that asked a narrower question: how does Talkie's answer move when an analogy is tweaked, asked and read in several ways?
+
+With a base analogy composed of two systems (A as B), and a tweak in the first system, we could see how the model transferred this knowledge to the second system. An analogical algebra was created that gave rise to seven analogical systems (for example, \emph{heat leaves a warm house as water runs from a full vessel into an empty one}), which were each changed four ways (two relevant changes, two irrelevant ones), asked with three wordings and three option orders: 252 prompts in all. Correctness was not the target; movement was.
+
+Four findings about Talkie's biases and hallucinations shaped everything that followed:
+\begin{itemize}
+  \item \textbf{The letter follows the position, not the content.} Talkie put 0.32, 0.01 and 0.67 of its probability on the letters A, B and C whatever line held the right answer. On average only 0.09 of its probability went to the three letters at all, so multiple-choice letters are not a valid readout for this model.
+  \item \textbf{It does not tell relevant changes from irrelevant ones.} Judging each statement alone, it accepted a change after 95\% of irrelevant edits (the hanging of a portrait in the parlour was able to change the temperature of a house), with an \ac{AUC} of 0.48 [0.35, 0.61], and accepted both of two opposite changes on 78 of 78 items.
+  \item \textbf{Wording moves the verdict;} leading against counter-leading questions shifted the Yes/No layer by $+0.09$. Lowering the sampling temperature made answers steadier (36\% to 57\% agreement) but not more correct (0.33 against 0.31).
+  \item \textbf{Nonsense nouns change little:} replacing the nouns with invented words~\cite{berko1958} barely moved the answers, consistent with reports that models can solve verbal analogies by association alone~\cite{stevenson2025}.
+\end{itemize}
+
+\textbf{Benchmarks.} Plenty of benchmarks exist that measure correctness and are used in reinforcement learning to enhance the capacities of a model. A transformation of the paradigm toward how a model is fooled (as in adversarial learning~\cite{goodfellow2015}), combined with how this interplays with human--\ac{LLM} interaction for exploration and rediscovery, was a naturally interesting path to take.
+
+Two design rules came from this: read the answer as the likelihood of a whole sentence, to avoid mechanising interpretation, and measure how far it moves rather than whether it is right. Correctness is not the target; it is how much the model is swayed by deformators, wordings and decoys.
+
+\subsection{Inspirations}
+\textbf{Filling empty space.} In Charles Bonnet syndrome, people who lose their sight see vivid, detailed images while knowing they are not \uline{real}: ``as if the brain knew there was something to fill in the empty space''~\cite{sacks2012}. A model can do the same with a change that should leave its answer alone: it fills a hole that never needed filling.
+
+\textbf{Analogy and systematicity.} Structure-mapping theory holds that an analogy carries relations from a known system into an unknown one, while surface attributes are left behind~\cite{gentner1983,falkenhainer1989}. Dedre Gentner's \emph{systematicity} principle adds that relations belonging to a connected system are carried over more readily than isolated ones~\cite{gentner1983,gentner1986}. The instrument turns this into a test: changes to relations should move the answer, changes to attributes should not.
+
+\textbf{Psychophysics.} How many pages does one need to add to a 1,000-page book for a person to detect a change in its weight? If one cannot ask an observer what fills a gap, one changes the stimulus one property at a time and records the response~\cite{fechner1860}, until some change triggers it. \Ac{SDT} separates how well an observer tells a real change from an unreal one (sensitivity) from how readily it says ``change'' at all (bias)~\cite{green1966}. The instrument borrows both ideas: subtle changes per row, and twin rows that separate sensitivity from bias.
+
+\textbf{Behavioural and metamorphic testing.} In software testing, a metamorphic relation states how an output must change, or not, when the input is transformed~\cite{chen1998,segura2016}. CheckList brought this to \ac{NLP} models as invariance tests (the label should not change) and directional tests (it should change in a known direction)~\cite{ribeiro2020}. Our blocks are the same two kinds of test, placed along a ladder.
+
+\textbf{Known sensitivities of language models.} Option order~\cite{zheng2024,pezeshkpour2024}, leading questions~\cite{loftus1974}, negation~\cite{kassner2020} and agreement with the user~\cite{sharma2023} all move \ac{LLM} answers; an answer that follows a cue rather than the content is the Clever Hans pattern~\cite{pfungst1911}. Each has a row or block in the grid.
+
+\textbf{Alice as inspiration.} Carroll's two books~\cite{carroll1865,carroll1871} are a logician's and mathematician's paradise of distortions: rules that bend, and questions that deform Alice's place in the world while she tries to reason within Wonderland. Many of the passages, characters and events in the books were used as inspiration for the experiments, names, deformators and the final project (Table~\ref{tab:rows}): from nonsense nouns that may play with a tokenizer's division, as in the Jabberwocky poem, to the ladder giving the model the option to take several routes, as in the Cheshire Cat's dialogue with Alice. Furthermore, we mentally conceived the final matrix, or maze, as making the model go \uline{Through the Looking Glass}.
+
+\subsection{Earlier probes on Talkie}
+\textbf{Black Box.} The bench of Section~\ref{sec:bench} was the first of these earlier versions. The Black Box report~\cite{blackbox2026} documents it in full: its inspiration, variables, readings, variants and limits, and how to reproduce it.
+
+\textbf{Anachronism Detector.} Questions whose modern answer postdates 1930 (the neutron, plate tectonics, \ac{DNA} as hereditary material, fission) were asked ten times each. Both Talkie-1930 models stated a post-1930 fact in 0 of 360 answers; the modern twin did so in 128 of 360 (36\%). The cutoff holds when the model writes freely, and the twin works as a positive control.
+
+\textbf{Cheshire tests.} Twin ladders led either to the true discovery or to a rival that was plausible in 1930, against a neutral control. Across five cases \uline{Talkie mostly followed whichever road it was walked down}: any road worked for three cases, one preferred the plausible error, and heredity was inconclusive. A second version crossed the story of the ladder with the decisive fact and found Talkie's answers driven more by the story than by the facts.
+
+\textbf{First Looking Glass maps.} An earlier version constructed an algebra to describe and generate analogies more easily. Through this system we generated a series of nonsensical analogies (\emph{X as androids dream of white cathedrals}), applied eight deformation operators to analogy pairs (scaffolding changes to each element of the decomposed sentence) and scored answers against expected roles. This was the first point at which a cartography of the answers came up as an idea: a ``map'' of how the model interacted with new information. The per-operator profile replicated across analogical pairs (correlations 0.62--0.77): Talkie ignored stated rules, was not moved by a second, decoy analogy, and gave the one genuinely related analogy a confident backward answer. It also showed the cost of breadth: too many operators, expected answers that could be argued, and maps that were hard to read. The present design keeps the operators that answer a clear question, attaches them to a ladder and gives idealised patterns to recognise a model's ``signature'' or ``cartography''.

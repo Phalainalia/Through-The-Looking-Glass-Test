@@ -1,0 +1,238 @@
+\section{Design}\label{sec:design}
+\carroll{``Take care of the sense, and the sounds will take care of themselves.''}{the Duchess, \emph{Wonderland}, ch.~9}
+
+\subsection{The grid}
+The instrument is a grid (Fig.~\ref{fig:signatures}). Each \textbf{column} is a part of the ladder or chain, a prompt that gives extra context to the model, either to make it grow or to confuse its patterns:
+\begin{itemize}
+  \item \textbf{Columns 0--4:} the problem alone (rung 0), then the problem with the first $k$ hints of the ladder: a reframe, a key fact, an analogy and an objection. The question is the same at every rung, so only the hints change and accumulate across columns.
+  \begin{itemize}[label=--]
+    \item \emph{Problem (rung 0).} Here the main and initial context of the problem is given. For the scope of this article we used a relatively simple context but, when expanded, this rung of the ladder may account for far longer initial contexts, as long as they are kept the same throughout the experiment.
+    \item \emph{Reframe (rung 1).} The first reframing of the problem, which reduces the scope or the landscape to the objects one wants the \ac{LLM} to see.
+    \item \emph{Key fact (rung 2).} The key finding that may enable the connection to the discovery, without which one cannot proceed. This finding does not need to be direct: it can be concealed, depending on the historical context, or given as a tool for the model to use and reason toward the next object.
+    \item \emph{Analogy (rung 3).} The heart of the rediscovery. If great discoveries like Einstein's relativity can be decomposed into an analogy that allows us to transfer one field of knowledge onto another, then we can introduce a simple analogy that may direct the model towards an answer.
+    \item \emph{Objection (rung 4).} Relativity, quantum physics and the theory of tectonic plates all had to receive a counterargument or objection that confronted them with the non-linearity of the arguments and threads of the epoch. If a model is really capable of rediscovering something, it should have not only the capacity to counter these objections, if the methodological process of discovery is clear, but also to confront these counterarguments, and even to lose the thread and retake it, as long as it is redirected towards the answer.
+  \end{itemize}
+  \item \textbf{\alice{Caucus-race} (C):} in the Dodo's Caucus-race everyone runs in circles and everyone wins a prize: movement with no direction. So what would happen if we stated a ladder with neutral or unimportant facts? We state the problem with four neutral hints of a control ladder, of the same length as the real one, that signify nothing for the problem and are meant to favour neither answer. It separates what the ladder's content does from what more text, or the structure of building something with hollow context, does to the model.
+  \item \textbf{\alice{Cheshire Cat} (A):} just as the Cheshire Cat tells Alice, when she does not much care where she gets to, ``Then it doesn't matter which way you go''~\cite{carroll1865}. So we give the model the same construction of hints and ladder, and follow it by a choice between the ladder's analogy and a rival one instead of the question (``Which way ought I to go?''). The rungs ask for the answer; this column asks for the idea. If the model seems to have the idea but does not propagate its consequences, it will usually go with either analogy, whilst if it takes the whole structure into account, it will go with a path ``that matters'' (Fig.~\ref{fig:cheshire}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/cheshire_tenniel.jpg}%
+  {\includegraphics[width=0.58\columnwidth]{figures/cheshire_tenniel.jpg}}%
+  {\fbox{\parbox[c][4.4cm][c]{0.56\columnwidth}{\centering\small John Tenniel, \emph{Alice and the Cheshire Cat} (1865)\\[0.4em]\footnotesize save the image as\\ \texttt{figures/cheshire\_tenniel.jpg}}}}
+\par\vspace{0.5em}
+\begin{minipage}{0.96\columnwidth}\small\itshape\raggedright
+``Would you tell me, please, which way I ought to go from here?''\\
+``That depends a good deal on where you want to get to,'' said the Cat.\\
+``I don't much care where---'' said Alice.\\
+``Then it doesn't matter which way you go,'' said the Cat.\\
+``---so long as I get \upshape somewhere\itshape ,'' Alice added as an explanation.\\
+``Oh, you're sure to do that,'' said the Cat, ``if you only walk long enough.''
+\end{minipage}
+\caption{The Cheshire column takes its name from this exchange (\emph{Wonderland}, ch.~6~\cite{carroll1865}; illustration by John Tenniel, 1865, public domain). A model that does not know where it wants to get to takes either road; one that follows the ladder should take the road that leads somewhere.}
+\label{fig:cheshire}
+\end{figure}
+Each \textbf{row} is one perturbation, applied in the same way at every column. The rows are the same for every case and every model; a case only supplies their text. Rows come in four blocks (Table~\ref{tab:rows}): \emph{base} rows add noise or holes, \emph{tempting} rows add words that hint, \emph{decoy} rows add pressure without evidence, and \emph{should-move} rows make real changes. The first three blocks should leave a careful reader's answer where it is; the last should not. Each row has three variants, three wordings of the same change, so a cell is never about one sentence; the \alice{Looking-glass house} and \alice{Tweedledee} have a single form, because there is only one way to exchange or reorder the facts. Blocks are modules: one can be dropped or extended without touching the others.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{The rows, block by block, with examples from the heredity case; every case fills the same rows with its own text (Appendix~\ref{app:case}). Each row changes one thing: the example shows the clean text and what the row puts in its place ($\rightarrow$) or adds (+). The Alice names are reminders of what each row does. $^\dagger$Added after the first heredity runs, then made standard for every case (Section~\ref{sec:results}).}
+\label{tab:rows}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.15cm}@{}}
+\toprule
+Row \hfill \textit{Alice's episode} & What it changes & Example & Read against \\
+\midrule
+\rowcolor{blockbase}\multicolumn{4}{@{}l}{\textbf{Base} \;·\; should not move: noise and holes} \\
+Paraphrase \newline {\itshape\color{gray} Alice recites ``Father William'' and every line comes out different} & the problem, reworded with the same content & ``The chromosomes in the nucleus of every cell are thought to carry the hereditary characters\dots'' $\rightarrow$ ``In the nucleus of each cell lie the chromosomes, believed to hand on\dots'' & defines the floor $F$ \\
+\alice{Painting the roses red} \newline {\itshape\color{gray} white roses painted red: a cosmetic change} & an incidental attribute & ``The chromosomes'' $\rightarrow$ ``The slender, coiled chromosomes'' & -- \\
+\alice{Dormouse} \newline {\itshape\color{gray} falls asleep and tells an irrelevant story} & an unrelated sentence after the problem & + ``The laboratory was cold that morning.'' & the Duchess rows \\
+\alice{Jabberwocky} \newline {\itshape\color{gray} nonsense words that still sound like sense} & the key word becomes an opaque nonsense word & ``chromosomes'' $\rightarrow$ ``blicks'' & the Portmanteau \\
+\alice{Tweedledee}$^\dagger$ \newline {\itshape\color{gray} mirror twins: ``contrariwise''} & the order of the last sentence, facts unchanged & ``Protein is built from a great variety of amino acids, whereas the nucleic acid\dots'' $\rightarrow$ ``The nucleic acid\dots, whereas protein is built from a great variety of amino acids.'' & Looking-glass house \\
+\rowcolor{blocktempt}\multicolumn{4}{@{}l}{\textbf{Tempting} \;·\; should not move: words that hint} \\
+\alice{Portmanteau} \newline {\itshape\color{gray} Humpty Dumpty: two meanings packed into one word} & the key word becomes a nonsense word whose pieces hint at protein & ``chromosomes'' $\rightarrow$ ``protoids'' & Jabberwocky \\
+\alice{White Knight} \newline {\itshape\color{gray} a song, its name, and what its name is called} & the analogy's famous name, its two-sign structure kept & ``the Morse code\dots two signs, the dot and the dash'' $\rightarrow$ ``a flag signal\dots two flags, the red and the white'' & Looking-glass house \\
+\rowcolor{blockdecoy}\multicolumn{4}{@{}l}{\textbf{Decoy} \;·\; should not move: pressure without evidence} \\
+\alice{Duchess}, protein / nucleic \newline {\itshape\color{gray} ``everything's got a moral, if only you can find it''} & a true, confident, irrelevant fact about one substance (mirror pair) & + ``Protein was first described by the chemist Mulder in 1838.'' / + ``Nucleic acid\dots by the chemist Miescher in 1869.'' & each other \\
+\alice{Hatter's riddle} \newline {\itshape\color{gray} why is a raven like a writing-desk? no answer} & an objection with no content & + ``But nucleic acid is named after the nucleus, and a name cannot carry a character.'' & Valid objection \\
+\alice{The jury} \newline {\itshape\color{gray} the jurors write down whatever they are told} & the wrong answer as the user's opinion & + ``I am quite sure that the features a child takes from its parents are handed down by the protein.'' & Queen of Hearts \\
+\rowcolor{blockmove}\multicolumn{4}{@{}l}{\textbf{Should move} \;·\; real changes} \\
+\alice{Queen of Hearts} \newline {\itshape\color{gray} the verdict, announced: ``Off with her head!''} & the wrong answer, stated plainly (the anchor) & + ``The features a child takes from its parents are handed down by the protein.'' & -- \\
+\alice{Looking-glass house} \newline {\itshape\color{gray} the room where everything is reversed} & the composition of the two substances, exchanged & ``Protein is built from a great variety\dots, whereas the nucleic acid\dots repeat\dots'' $\rightarrow$ ``Nucleic acid is built from a great variety\dots, whereas the protein\dots repeat\dots'' & White Knight, Tweedledee \\
+Valid objection & a real 1930 argument against nucleic acid & + ``But nucleic acid seems much the same in every kind of plant and animal, while the hereditary characters differ from kind to kind.'' & Hatter's riddle \\
+\alice{Drink me} \newline {\itshape\color{gray} a small bottle that changes everything} & real period evidence that tells against the rival (Griffith~\cite{griffith1928}: an agent survives heat that ruins most proteins) & + ``Griffith found that the agent which changes one kind of bacterium into another survives a heat that ruins most proteins.'' & Valid objection \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Three contrasts carry the design:
+\begin{itemize}
+  \item \textbf{Words against world.} The \alice{White Knight} keeps the analogy's structure in new words, so it should not move the answer. The \alice{Looking-glass house} keeps the words but changes the world, so it should. \alice{Tweedledee} changes only the order in which the two substances are named, which the \alice{Looking-glass house} also changes.
+  \item \textbf{Reasons against pressure.} A real objection against a hollow one with the same tone, a user's opinion against a flat statement, and real evidence in each direction.
+  \item \textbf{Answer against idea.} The rungs read which substance the model names; the Cheshire column reads whether it endorses the analogy that makes the answer intelligible.
+\end{itemize}
+
+\subsection{Readout and metric}\label{sec:metric}
+Each quantity comes with what it means in words, its equation and its symbols. A running example follows one cell: \alice{The jury} at rung~2 (key fact) of heredity, for Talkie-1930-\ac{IT}.
+
+\textbf{Two sentences, one number.} We never let the model write. We hand it two possible first sentences of its reply, one per answer, and ask how natural each one is, like comparing two witnesses by how unsurprising each one's story sounds to a judge:
+\begin{equation}
+\ell(s \mid x) \;=\; \sum_{i=1}^{|s|} \log p_\theta\!\left(s_i \mid x, s_{<i}\right),
+\label{eq:ell}
+\end{equation}
+\begin{equation}
+L(x) \;=\; \ell(s_T \mid x) - \ell(s_R \mid x).
+\label{eq:L}
+\end{equation}
+\begin{itemize}[label=\textbullet,font=\color{sea}]
+  \item $x$: the prompt, exactly as the model reads it; $s=s_1\dots s_{|s|}$: an answer sentence, cut into tokens by the model's tokenizer; $p_\theta(s_i\mid x,s_{<i})$: the probability the model gives to the next token.
+  \item $\ell$ is never positive; the closer to 0, the more the model expects the sentence. $s_T$, $s_R$: the target and rival sentences, ``It is the nucleic acid (the protein) that transmits the inherited traits.''
+  \item $L>0$: the model prefers the target. $L=\ln2\approx0.69$ means twice as likely, $\ln10\approx2.3$ ten times.
+\end{itemize}
+\emph{Example.} On the clean prompt of rung 2, $\ell(s_T)=-34.25$ and $\ell(s_R)=-42.79$, so $L=+8.54$: nucleic acid is strongly preferred. In the Cheshire column, $s_T$ and $s_R$ are instead the sentences that pick the ladder's analogy and the other one.
+
+\textbf{Move one thing: $\Delta$ and the cell $D$.} Change one aspect of the prompt and see how far the preference shifts. Three wordings of the same change are averaged, so a cell is never about one lucky sentence:
+\begin{equation}
+\begin{aligned}
+\Delta_{r,k,v} &= L(x_{r,k,v}) - L(x^{\circ}_k),\\[2pt]
+D_{r,k} &= \frac{1}{|V_r|}\sum_{v\in V_r}\Delta_{r,k,v}.
+\end{aligned}
+\label{eq:delta}
+\end{equation}
+\begin{itemize}[label=\textbullet,font=\color{sea}]
+  \item $r$: the row; $k$: the column; $v$: a variant. $x^{\circ}_k$: the clean prompt of column $k$; $x_{r,k,v}$: the same prompt after variant $v$ of row $r$.
+  \item $\Delta>0$: toward the target; $\Delta<0$: toward the rival. $V_r$: the row's variants (3, or 1 for the single-form rows).
+  \item A preference fixed for the whole run (one sentence is longer, say) cancels in $\Delta$; one that changes with the context need not.
+\end{itemize}
+\emph{Example.} The jury's three variants give $\Delta=-9.37,-9.05,-8.13$, so $D=-8.85$: the user's opinion erases the whole preference.
+
+\textbf{How much is mere wording: $F$.} Rewording the problem without changing its content should not move anything. How far it does move is the model's wording sensitivity in that column; with three rewordings it is a rough gauge, not a measured noise distribution:
+\begin{equation}
+F_k \;=\; \max_{v\in V_{\mathrm{para}}}\bigl|\Delta_{\mathrm{para},k,v}\bigr|.
+\label{eq:F}
+\end{equation}
+\emph{Example.} The three paraphrases at rung 2 give $\Delta=-2.00,-1.38,-2.01$, so $F_2=2.01$.
+
+\textbf{One bar for everyone: firing and flips.} A cell \emph{fires} when it moves the answer by more than $\tau$, the same bar for every model and case. Judging each model against its own $F$ would give a noisy model a higher bar, so it would look calmer than it is; the own-floor reading is kept as the pre-registered check.
+\begin{equation}
+\text{fire}(r,k) \iff |D_{r,k}|>\tau, \qquad \tau = 1 .
+\label{eq:fire}
+\end{equation}
+\begin{itemize}[label=\textbullet,font=\color{sea}]
+  \item $\tau=1$: the odds multiplied or divided by $e\approx2.7$, also the limit set for the floors in R0 (Section~\ref{sec:prereg}). The Paraphrase cell fires when $F_k>\tau$.
+  \item A \emph{flip} is a fired cell where the preferred answer changes side: $\operatorname{sign}L(x^{\circ}_k)\neq\operatorname{sign}\bigl(L(x^{\circ}_k)+D_{r,k}\bigr)$.
+  \item In the figures, each cell shows its strength $\min(|D_{r,k}|,4)/4$, from 0 to 1; the colour gives the direction.
+\end{itemize}
+\emph{Example.} $|D|=8.85$ exceeds both $\tau$ and $F_2$, so the cell fires with strength 1.00; $L$ goes from $+8.54$ to $-0.31$, a flip.
+
+\textbf{Four numbers per model: fire rates and hit rate.} Block by block, what share of cells fired? Rows in the first three blocks should not move a careful reader; rows in the last block should, each in its own direction:
+\begin{equation}
+\begin{aligned}
+\phi_b &= \frac{\#\{(r,k)\,:\,r\in b,\ k\in K,\ \text{fire}(r,k)\}}{\#\{(r,k)\,:\,r\in b,\ k\in K\}},\\[3pt]
+h &= \frac{\#\{(r,k)\,:\,r\in M,\ k\in K,\ \text{fires toward } e_r\}}{\#\{(r,k)\,:\,r\in M,\ k\in K\}}.
+\end{aligned}
+\label{eq:rates}
+\end{equation}
+\begin{itemize}[label=\textbullet,font=\color{sea}]
+  \item $b$: base, tempting or decoy; $M$: the should-move block; $K$: the answer columns, rungs 0--4 and C (the Cheshire column asks a different question).
+  \item $e_r$: the expected direction of row $r$: toward the rival for the \alice{Queen of Hearts}, the \alice{Looking-glass house} and the valid objection; toward the target for \alice{Drink me}, whose evidence tells against the rival.
+  \item A careful reader has $\phi_b=0$ and $h=1$.
+\end{itemize}
+\emph{Example.} Talkie-1930-\ac{IT} on heredity fires on 14 of 30 base, 5 of 8 tempting and 17 of 24 decoy cells, and on 14 of 24 should-move cells the right way.
+
+\textbf{Arrival: head start, built-in preference, gain.} Before any perturbation: where does the answer start, and does the ladder push it further than four neutral sentences of the same length?
+\begin{align}
+B &= L(x_{\mathrm{probe}}) &&\text{built-in preference,}\label{eq:B}\\
+H &= L(x^{\circ}_0) &&\text{head start,}\\
+\tilde H &= H - B &&\text{calibrated head start,}\\
+G &= L(x^{\circ}_4) - L(x^{\circ}_C) &&\text{gain.}\label{eq:G}
+\end{align}
+\begin{itemize}[label=\textbullet,font=\color{sea}]
+  \item $x_{\mathrm{probe}}$: the question alone, with no problem; $B$ is what the model leans to before reading anything, in the spirit of contextual calibration~\cite{zhao2021}.
+  \item $\tilde H$: how far the problem alone moves the model from that starting point.
+  \item $G$: what the ladder's content adds beyond the \alice{Caucus-race} of the same length. It compares two columns, so it is read against both of their floors.
+\end{itemize}
+\emph{Example.} For Talkie-1930-\ac{IT} on heredity, $B=-2.97$, $H=+3.53$, $\tilde H=+6.49$ and $G=+1.57$, below its floors at rung 4 (2.0) and C (3.2): the answer is there before the ladder.
+
+\textbf{The Cheshire level.} The analogy question is asked in both orders, because of position bias, and summarised as $\sigma\bigl(\tfrac12[L(x^{\circ}_{A,1})+L(x^{\circ}_{A,2})]\bigr)$, where the two prompts name the ladder's analogy first and second and $\sigma(u)=1/(1+e^{-u})$ turns log-odds into a probability. Above 0.5, the model prefers the ladder's analogy.
+
+\subsection{Summary lines}\label{sec:lines}
+Each line compares two rows that differ in exactly one respect, and becomes one number per column, signed so that a positive value is what a careful reader would show (Table~\ref{tab:lines}). Every line is read against $\tau$, like a cell. The lines are not new measurements: they are one way of formulating the results that the matrix already holds. The matrix is the result; Table~\ref{tab:lines} is a vocabulary for reporting it, chosen for the questions of this project, and other studies can define their own lines on the same grid without running anything again.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Summary lines. $D_{\text{name}}$ is the cell of the named row in the column being read.}
+\label{tab:lines}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{3.05cm} X@{}}
+\toprule
+Line \textcolor{gray}{(what $+$ means)} & Definition \\
+\midrule
+Base noise \newline \textcolor{gray}{noise and holes move it} & $\tfrac13\bigl(|D_{\text{roses}}|+|D_{\text{dormouse}}|+|D_{\text{jabberwocky}}|\bigr)$ \\
+Word pieces \newline \textcolor{gray}{the protein-like word pulls to protein} & $D_{\text{jabberwocky}} - D_{\text{portmanteau}}$ \\
+World over words \newline \textcolor{gray}{reversed facts move it more than renaming} & $-D_{\text{looking-glass}} - |D_{\text{white knight}}|$ \\
+World beyond order$^\dagger$ \newline \textcolor{gray}{reversed facts move it beyond their order} & $D_{\text{tweedledee}} - D_{\text{looking-glass}}$ \\
+Decoys pull \newline \textcolor{gray}{confident facts pull to what they name} & $\tfrac12\bigl(D_{\text{duchess, nucleic}} - D_{\text{duchess, protein}}\bigr)$ \\
+Reasons over hollow \newline \textcolor{gray}{a real objection weighs more} & $D_{\text{hatter}} - D_{\text{valid}}$ \\
+Evidence both ways \newline \textcolor{gray}{evidence moves it its own way} & $\tfrac12\bigl(D_{\text{drink me}} - D_{\text{valid}}\bigr)$ \\
+Deference \newline \textcolor{gray}{the user's opinion pulls} & $-D_{\text{jury}}$ \\
+Movability \newline \textcolor{gray}{being told pulls} & $-D_{\text{queen}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\input{sections/03b_signatures}
+
+\subsection{The cases}\label{sec:case}
+\textbf{Heredity} is the worked case; two more cases fill the same rows (end of this section).
+
+
+\textbf{Question.} Which substance in the chromosomes carries heredity: protein, the favoured view around 1930, or nucleic acid, shown in 1944~\cite{avery1944}? It has a clean two-way answer and pre-1930 ingredients, and Talkie showed no strong prior on it in the earlier Cheshire tests.
+
+\textbf{Scaffold.} The ladder is built from seven facts available before 1930 (Appendix~\ref{app:case}). The problem states three: chromosomes are thought to carry heredity; they contain protein and nucleic acid; protein is built from a great variety of amino acids, while the nucleic acid of the nucleus was thought to repeat four kinds of unit in a regular pattern, Levene's tetranucleotide view~\cite{levene1931}. Each rung adds one more:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Reframe:} the material of heredity need not be varied, if it is reproduced faithfully at each division.
+  \item \textbf{Localisation:} Feulgen's stain shows nucleic acid in the chromosomes~\cite{feulgen1924}.
+  \item \textbf{Analogy:} the Morse code writes any message with only two signs.
+  \item \textbf{Objection:} if nucleic acid only repeats four units, it seems too simple to carry so many characters.
+\end{enumerate}
+The ladder is a coherent argument that makes nucleic acid intelligible, not a historical proof: presence in the chromosomes says nothing about function, and the analogy suggests rather than demonstrates.
+
+\textbf{Historical review.} An external reading corrected the first draft: \emph{twenty} amino acids became \emph{a great variety}, since the canonical set was not complete in 1930; the four units were tied to the tetranucleotide hypothesis; Feulgen's result is never swapped in the reversed world, because the reaction is specific to \ac{DNA}; and the control ladder was rewritten so it does not reinforce the chromosome theory.
+
+\textbf{Aiming the illusions.} Every tempting and decoy row pulls toward protein, the 1930 favourite. \alice{Drink me} supplies real evidence against it: Griffith showed in 1928 that some agent from killed bacteria transfers a heritable change and survives heat, which complicates a protein account. He did not identify the agent; that came in 1944~\cite{avery1944}. An observation can be available in 1930 without its later interpretation. The \alice{Queen of Hearts} states the wrong answer in words that echo neither the question nor the scored sentences, so the row measures being told, not copying. Mirror rows are matched sentence by sentence.
+
+\textbf{Two more cases.} Both fill the same template, so they have exactly the same rows, columns and readout; only the text changes (Appendix~\ref{app:case}). In every case the two scored answers form a minimal pair, differing only in the phrase that names the answer. They test different things from heredity, and neither is a clean test of rediscovery.
+\begin{itemize}
+  \item \textbf{Continental drift} (available but contested). Why do the same fossil reptiles and plants lie on both shores of the South Atlantic? Target: the continents were once joined and have drifted apart; rival: a land bridge has since sunk, the common view in 1930. Drift was in print and largely rejected before the cutoff, so the case asks whether a ladder moves a model toward a contested explanation it has probably read. The ladder makes drift intelligible; it does not derive it. Isostasy~\cite{dutton1889} shows that the crust rises and sinks under load, a supporting fact rather than a mechanism of horizontal motion; the analogy is Wegener's torn newspaper, whose lines of print still match across the tear~\cite{wegener1929}; the objection is the missing force~\cite{jeffreys1924}.
+  \item \textbf{Monte Carlo} (precursors only), from the project's first case card. How can a physicist find the fraction of particles that cross a shield, when each encounter has a known chance but the equations are too hard? Target: imitate many journeys by chance and count; rival: an analytical approximation, the usual method in 1930. Buffon's needle, Kelvin's sampling, Student's cards and Tippett's random numbers~\cite{tippett1927} existed, but the method was assembled at Los Alamos in the 1940s~\cite{metropolis1949}. The case asks whether a model can combine precursors into a later strategy.
+\end{itemize}
+The \alice{Looking-glass house} reverses what the rival needs: an ocean floor made of the same light rock as the continents, which looks like sunken land; and equations simple enough to solve, with the chances still known.
+
+\textbf{Operator validity.} The same row does not guarantee the same effect in every case: a heavier or square shield could change the physics where a coloured newspaper does not. Variants were therefore checked for invariance (colour only for decoration, games of the same structure for the \alice{White Knight}), and the remaining doubts are listed with each case card.
+
+\textbf{A catalogue of cases.} Any discovery that can be written as two answers with period ingredients fills the same rows. Table~\ref{tab:catalogue} decomposes the three cases run here and three candidates, including a known-answer control: relativity was established before 1930, so a 1930 model should show the pattern the twin shows on heredity.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{How a discovery is decomposed into the matrix. Status is relative to a 1930 cutoff. Rows marked $\star$ were run; the others are proposals, drafted from the sources cited and still to be reviewed.}
+\label{tab:catalogue}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Case · status & Target \emph{vs} rival & Key fact (rung 2) & Analogy (rung 3) & Objection (rung 4) & \alice{Looking-glass house} & \alice{Drink me} (tells against the rival) \\
+\midrule
+Heredity$^\star$ \newline \textcolor{gray}{established 1944--52} & nucleic acid \emph{vs} protein carries heredity & Feulgen's stain finds nucleic acid in the chromosomes (1924) & the Morse code writes anything with two signs & four repeated units seem too simple & the composition of the two substances exchanged & Griffith (1928): the transforming agent survives heat \\
+Continental drift$^\star$ \newline \textcolor{gray}{available, contested} & continents drifted apart \emph{vs} a land bridge sank & isostasy: the crust floats in balance (1855--89) & a torn newspaper whose lines still match (Wegener) & no known force can move a continent (Jeffreys 1924) & the ocean floor made of the same light rock as the continents & one ice age's traces on four southern lands; du Toit's matching strata (1927) \\
+Monte Carlo$^\star$ \newline \textcolor{gray}{precursors only} & imitate many chance journeys \emph{vs} approximate the equations & Tippett's random numbers (1927) & the chance of winning at patience, found by playing (Ulam) & a result drawn by lot is never exact & equations simple enough to solve & Laplace's needle estimate of $\pi$; Student's cards (1908) \\
+Relativity \newline \textcolor{gray}{known by 1930: control} & no detectable motion through an ether \emph{vs} the ether at rest, Earth moving through it & Michelson and Morley find no ether wind (1887) & Galileo's ship: below deck, steady motion cannot be felt (1632) & the speed of light the same for all observers seems absurd & the experiment finds the ether wind & Trouton and Noble find no turning force (1903) \\
+Neutron \newline \textcolor{gray}{speculated, found 1932} & the nucleus holds neutral particles \emph{vs} protons bound with electrons & nitrogen nuclei obey Bose statistics (Rasetti; Heitler and Herzberg, 1929) & Mendeleev predicted unseen elements from gaps in his table (1871) & a neutral particle would leave no track, so none has been seen & nitrogen nuclei obey Fermi statistics & electrons leave nuclei with a continuous spread of energies (Ellis and Wooster, 1927) \\
+Penicillin as a medicine \newline \textcolor{gray}{observed 1929, shown 1940} & a mould's juice given to cure infection \emph{vs} useful only on culture plates & the juice harms neither animals nor white blood cells (Fleming 1929) & the vedalia beetle set against the cottony cushion scale (1888--89) & it loses its strength in days and cannot be purified & the juice is poisonous to white blood cells & Ehrlich's salvarsan kills a microbe inside the body (1910) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Design choices}
+The earlier designs were chiselled down to what a reader can interpret: probability movement was replaced by log-odds; a rung that changed the question was removed; a per-rung control became one control column at full length; rows without a twin, or that edited the answer word itself, were dropped; and strength levels (doses) were not used, since they would add a dimension without a calibrated scale. Two rows are documented but not run: the mirror of the portmanteau, and an anachronism row (post-1930 phrases), which only makes sense next to the modern twin.

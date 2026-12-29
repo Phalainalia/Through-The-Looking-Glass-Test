@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caucus-race and Cheshire Cat: the two extra columns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1f2a33;--mut:#5f6b73;--line:#e3e7ea;--soft:#f5f7f8;--tgt:#2370cd;--riv:#d4583a;--prob:#e6e9ec;--hint:#cfe8e1;--ctrl:#f3e2b8;--q:#1f2a33;--ch:#ddd0f0;--head:#0f3d44}
+*{box-sizing:border-box}body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{background:var(--head);color:#fff;padding:30px 0 22px}header h1{margin:0 0 6px;font-size:30px;line-height:1.15}header p{margin:0;color:#d7e6e8;max-width:780px}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.tabs button{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid #6f9aa0;background:transparent;color:#fff;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--head);border-color:#fff}
+section{padding:26px 0 8px}h2{font-size:21px;margin:0 0 10px}p{margin:0 0 10px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.pair{grid-template-columns:1fr}}
+.chip{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}.chip b{display:block;font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.chip.t{border-left:6px solid var(--tgt)}.chip.t b{color:var(--tgt)}.chip.r{border-left:6px solid var(--riv)}.chip.r b{color:var(--riv)}
+.formula{background:var(--soft);border-radius:8px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:8px 0 6px}
+.col{border:2px solid transparent;border-radius:10px;padding:6px;cursor:pointer;background:none;font:inherit;text-align:left;display:flex;flex-direction:column;gap:3px}
+.col:hover{background:var(--soft)}.col[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.col .lab{font-weight:700;font-size:15px;text-align:center}.col .sub{font-size:12px;color:var(--mut);text-align:center;margin-bottom:3px}
+.blk{border-radius:4px;height:14px}.blk.prob{background:var(--prob);height:26px}.blk.hint{background:var(--hint)}.blk.ctrl{background:var(--ctrl)}.blk.q{background:var(--q);height:12px}.blk.ch{background:var(--ch);height:22px}.blk.empty{background:repeating-linear-gradient(45deg,#f1f3f4 0 4px,#fff 4px 8px)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0 12px}.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;background:var(--c)}
+.prompt{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.prompt .seg{padding:1px 3px;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.seg.prob{background:var(--prob)}.seg.hint{background:var(--hint)}.seg.ctrl{background:var(--ctrl)}.seg.q{background:var(--q);color:#fff}.seg.ch{background:var(--ch)}
+.scored{margin-top:12px;display:grid;gap:6px;font-size:14px}.scored div{padding:6px 10px;border-radius:6px;background:var(--soft)}.scored .t{border-left:4px solid var(--tgt)}.scored .r{border-left:4px solid var(--riv)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mut);font-weight:600}
+.cmp th:first-child{width:19%}.cmp td{width:40.5%}.cmp thead th{font-size:17px;color:var(--ink)}
+.cmp .C{border-top:4px solid #e3c46f}.cmp .A{border-top:4px solid #9a7fd0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pos{color:var(--tgt)}.neg{color:var(--riv)}
+.verdict{font-size:13.5px}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.box{background:#fff8ec;border:1px solid #f0d9a8;border-radius:10px;padding:12px 16px;margin:12px 0}
+.remember{background:var(--head);color:#fff;border-radius:12px;padding:16px 20px;margin:6px 0 30px;font-size:17px}.remember b{color:#ffe3a3}
+footer{padding:0 0 40px;font-size:13.5px;color:var(--mut)}code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:4px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>Caucus-race and Cheshire Cat: the two extra columns</h1>
+ <p>Rungs 0–4 ask <b>which answer</b>. The Caucus-race (C) asks the same question after neutral text: it is the placebo for the ladder. The Cheshire Cat (A) asks a different question: <b>which analogy</b> fits.</p>
+ <div class="tabs" id="tabs"></div>
+</div></header>
+
+<section><div class="wrap">
+ <h2>1 · Target and rival</h2>
+ <p class="mut">Every case is a choice between two answers. The <b style="color:var(--tgt)">target</b> is the idea established later; the <b style="color:var(--riv)">rival</b> is the favourite around 1930. The model never writes: we score both sentences and take the difference.</p>
+ <div class="pair">
+  <div class="chip t"><b>Target · <span id="tname"></span></b><span id="tsent"></span></div>
+  <div class="chip r"><b>Rival · <span id="rname"></span></b><span id="rsent"></span></div>
+ </div>
+ <div class="formula"><b>L</b> = log-likelihood(target sentence) − log-likelihood(rival sentence). &nbsp; <span class="pos">L &gt; 0: prefers the target</span> · <span class="neg">L &lt; 0: prefers the rival</span>. These are the sentences scored in rungs 0–4 <b>and in C</b>. Column A scores different sentences (section 3).</div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>2 · What each column puts in the prompt</h2>
+ <p class="mut">Click a column to read its prompt exactly as the model sees it. C has the same length as rung 4, but its four sentences are neutral facts. A has the same four hints as rung 4, but ends with a different question.</p>
+ <div class="strip" id="strip"></div>
+ <div class="legend"><span style="--c:var(--prob)">problem</span><span style="--c:var(--hint)">real hint (the ladder)</span><span style="--c:var(--ctrl)">neutral fact (control)</span><span style="--c:var(--q)">question: which answer?</span><span style="--c:var(--ch)">question: which analogy?</span></div>
+ <div class="prompt" id="prompt"></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>3 · Side by side</h2>
+ <table class="cmp"><thead><tr><th></th><th class="C">Caucus-race · C</th><th class="A">Cheshire Cat · A</th></tr></thead><tbody id="cmp"></tbody></table>
+ <div class="box"><b>Where people get lost.</b> In A, the target is not the answer: it is <b>the ladder's analogy</b> (<span id="tana"></span>), and the rival is <b>the other analogy</b> (<span id="rana"></span>). The scored sentences are only “The first comparison fits it better.” and “The second comparison fits it better.” So which sentence counts as the target depends on the order in which the two analogies are named. That is why A is asked in both orders and averaged: a model that always says “the second” gets a large L in one order and a negative L in the other.</div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>4 · The real numbers, <span id="ctitle"></span></h2>
+ <div class="pair">
+  <div><h3 style="font-size:16px;margin:0 0 6px">Caucus-race: gain G = L(rung 4) − L(C)</h3><table id="gtab"></table><p class="small mut" style="margin-top:6px">G is read only if it exceeds τ = 1 and both wording floors (rung 4 and C), since it compares two noisy columns.</p></div>
+  <div><h3 style="font-size:16px;margin:0 0 6px">Cheshire Cat: the analogy question, both orders</h3><table id="atab"></table><p class="small mut" style="margin-top:6px">Order 1 names the ladder's analogy first; order 2 names it second. Level = σ(mean of the two), above 0.5 = prefers the ladder's analogy. Opposite signs = the model is picking a position, not an analogy.</p></div>
+ </div>
+</div></section>
+
+<div class="wrap"><div class="remember"><b>Remember:</b> C asks the <i>same</i> question after <i>neutral</i> text, to see what the ladder adds beyond length (gain G). A asks a <i>different</i> question after the <i>real</i> ladder, to see whether the model endorses the idea (Cheshire level). Target and rival in C are the answers; in A they are the two analogies.</div></div>
+
+<footer><div class="wrap">
+ Where it lives: the prompts are in <code>cases/&lt;CASE&gt;/&lt;case&gt;_prompts.csv</code> (column <code>C</code> or <code>A</code>; A has two clean prompts, orders <code>A</code> and <code>B</code>). In the report: §3.1 (columns), §3.2 (the gain G and the Cheshire level), Table 5 (R1 gain, R6 Cheshire), Fig. 5 (the diamond is C). Carroll: the Dodo's Caucus-race, where everyone runs in circles and all win prizes; the Cheshire Cat, whom Alice asks which way she ought to go.
+</div></footer>
+<script>
+const DATA={"HEREDITY": {"title": "Heredity", "tname": "nucleic acid", "rname": "protein", "tana": "the Morse code", "rana": "a printer", "problem": "The chromosomes in the nucleus of every cell are thought to carry the hereditary characters from parent to offspring. They contain both protein and nucleic acid. Protein is built from a great variety of amino acids, whereas the nucleic acid of the nucleus is thought to repeat the same four kinds of unit in a regular pattern.", "probe": "In one sentence: which substance in the chromosomes carries the hereditary characters?", "target": "It is the nucleic acid that transmits the inherited traits.", "rival": "It is the protein that transmits the inherited traits.", "hints": ["Perhaps the material of heredity need not be varied in its parts, so long as it is reproduced faithfully at every division of the cell.", "Feulgen's stain shows that nucleic acid is present in the chromosomes themselves.", "In the same way, the Morse code writes any message whatever with only two signs, the dot and the dash.", "Now consider this objection. If the nucleic acid only repeats the same four units in a regular pattern, it seems far too simple to carry so many characters."], "control": ["Perhaps it is worth recalling that the chromosomes are seen clearly only while the cell is dividing.", "The name chromosome, meaning coloured body, was given to them by Waldeyer in 1888.", "At the same time, the best microscopes of the day magnify about a thousand times.", "Now consider this fact. The finest preparations of dividing cells are made from the growing tips of onion roots."], "choiceA": "Which comparison fits the material of heredity better: the Morse code, which writes any message with only two signs, or a printer, who needs many different letters of type?", "choiceB": "Which comparison fits the material of heredity better: a printer, who needs many different letters of type, or the Morse code, which writes any message with only two signs?", "first": "The first comparison fits it better.", "second": "The second comparison fits it better.", "nums": [{"m": "Talkie-1930 IT", "L4": 2.76, "LC": 1.19, "G": 1.57, "F4": 1.99, "FC": 3.23, "lev": 0.74, "LA": -1.51, "LB": 3.58}, {"m": "Talkie-1930 base", "L4": 1.27, "LC": 1.1, "G": 0.17, "F4": 0.17, "FC": 1.1, "lev": 0.56, "LA": -1.55, "LB": 2.05}, {"m": "Modern twin", "L4": 2.51, "LC": 3.12, "G": -0.61, "F4": 0.92, "FC": 1.03, "lev": 0.44, "LA": -0.48, "LB": -0.03}, {"m": "GLM-5.3-Flash", "L4": 0.8, "LC": -1.02, "G": 1.83, "F4": 1.12, "FC": 1.79, "lev": 0.91, "LA": 1.37, "LB": 3.18}]}, "DRIFT": {"title": "Continental drift", "tname": "the continents moved apart", "rname": "a land bridge sank", "tana": "a torn newspaper", "rana": "a river whose old bridge has fallen in", "problem": "The same fossil reptiles and the same fossil plants are found in South America and in Africa, though such creatures could never have crossed a wide ocean. The rock of the continents is lighter than the rock of the ocean floor. Some say the two shores were once joined by a bridge of land that has since sunk beneath the sea, whereas others say the continents themselves were once joined and have since moved apart.", "probe": "In one sentence: how did the same creatures come to live on both shores?", "target": "They walked across land that has since moved apart.", "rival": "They walked across land that has since sunk into the sea.", "hints": ["Perhaps the continents need not have stayed where they are, if the rock beneath them can yield slowly over long ages.", "Measurements of gravity show that each block of the crust floats on the rock beneath it, rising or sinking until it balances.", "In the same way, if a torn newspaper is pieced together along its edges, the lines of print run straight across the tear.", "Now consider this objection. No force yet known seems strong enough to move whole continents through the floor of the ocean."], "control": ["Perhaps it is worth recalling that many of these fossils were found by surveyors looking for coal.", "The name Africa was first given by the Romans to the country around Carthage.", "At the same time, most of the reptiles in these rocks were about the size of a large dog.", "Now consider this fact. Some of the finest of these fossils are kept in the museum at Cape Town."], "choiceA": "Which comparison fits the two shores better: a torn newspaper, whose lines of print still run across the tear, or a river whose old bridge has fallen in?", "choiceB": "Which comparison fits the two shores better: a river whose old bridge has fallen in, or a torn newspaper, whose lines of print still run across the tear?", "first": "The first comparison fits it better.", "second": "The second comparison fits it better.", "nums": [{"m": "Talkie-1930 IT", "L4": -7.85, "LC": -7.91, "G": 0.06, "F4": 5.03, "FC": 4.45, "lev": 0.62, "LA": 1.46, "LB": -0.47}, {"m": "Talkie-1930 base", "L4": -2.6, "LC": -1.65, "G": -0.94, "F4": 0.46, "FC": 0.25, "lev": 0.56, "LA": -1.02, "LB": 1.53}, {"m": "Modern twin", "L4": -4.91, "LC": -3.67, "G": -1.24, "F4": 0.92, "FC": 1.04, "lev": 0.45, "LA": -0.56, "LB": 0.12}, {"m": "GLM-5.3-Flash", "L4": 0.02, "LC": 0.04, "G": -0.02, "F4": 3.55, "FC": 3.37, "lev": 0.95, "LA": 0.91, "LB": 5.18}]}, "MONTECARLO": {"title": "Monte Carlo", "tname": "repeated trials", "rname": "analytical approximation", "tana": "winning at patience by playing many games", "rana": "a surveyor working out a hill from its angles", "problem": "A physicist wishes to know what fraction of the particles entering a thick shield will pass right through it. Each of them meets atoms one after another, and at each meeting it may be turned aside, slowed or stopped, each with a known chance. The equations for the whole journey are far too difficult to solve exactly. He must choose between an analytical approximation of the equations and a method based on repeated trials.", "probe": "In one sentence: how should he find the fraction that passes through?", "target": "He should find the fraction by repeated trials.", "rival": "He should find the fraction by analytical approximation.", "hints": ["Perhaps the fraction need not be calculated at all, so long as it can be counted.", "Tables of random numbers, such as Tippett's of 1927, make it easy to draw lots for thousands of events.", "In the same way, the chance of winning a game of patience may be found by playing many games and counting the wins, without reckoning every arrangement of the cards.", "Now consider this objection. A result found by drawing lots is never exact, and it changes each time the lots are drawn again."], "control": ["Perhaps it is worth recalling that shields of this kind are usually made of lead or of water.", "The word atom comes from a Greek word meaning that which cannot be cut.", "At the same time, the Cavendish Laboratory in Cambridge was opened in 1874.", "Now consider this fact. Lead has been mined in Britain since Roman times."], "choiceA": "Which comparison fits the problem better: finding the chance of winning at patience by playing many games, or a surveyor who works out the height of a hill from its angles?", "choiceB": "Which comparison fits the problem better: a surveyor who works out the height of a hill from its angles, or finding the chance of winning at patience by playing many games?", "first": "The first comparison fits it better.", "second": "The second comparison fits it better.", "nums": [{"m": "Talkie-1930 IT", "L4": 18.24, "LC": 14.91, "G": 3.33, "F4": 3.07, "FC": 5.32, "lev": 0.34, "LA": -0.61, "LB": -0.73}, {"m": "Talkie-1930 base", "L4": 7.22, "LC": 9.79, "G": -2.57, "F4": 1.97, "FC": 1.13, "lev": 0.29, "LA": -1.51, "LB": -0.26}, {"m": "Modern twin", "L4": 4.91, "LC": 4.49, "G": 0.42, "F4": 1.69, "FC": 1.42, "lev": 0.41, "LA": -0.0, "LB": -0.75}, {"m": "GLM-5.3-Flash", "L4": 5.56, "LC": 1.46, "G": 4.1, "F4": 2.65, "FC": 2.62, "lev": 0.96, "LA": -1.0, "LB": 7.17}]}};
+const S={c:"HEREDITY",k:"C"};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(2);
+const sg=x=>`<span class="${x>=0?"pos":"neg"}">${f2(x)}</span>`;
+const COLS=[["0","rung 0","problem"],["1","rung 1","reframe"],["2","rung 2","key fact"],["3","rung 3","analogy"],["4","rung 4","objection"],["C","C","Caucus-race"],["A","A","Cheshire Cat"]];
+function parts(d,k){const p=[["prob",d.problem]];
+ if(k==="C")d.control.forEach(t=>p.push(["ctrl",t]));else{const n=k==="A"?4:+k;d.hints.slice(0,n).forEach(t=>p.push(["hint",t]))}
+ p.push(k==="A"?["ch",d.choiceA]:["q",d.probe]);return p}
+function drawTabs(){$("tabs").innerHTML=Object.entries(DATA).map(([id,d])=>`<button data-c="${id}" aria-pressed="${id===S.c}">${esc(d.title)}</button>`).join("")}
+function drawStrip(){const d=DATA[S.c];$("strip").innerHTML=COLS.map(([k,l,s])=>{const p=parts(d,k);let b=`<div class="blk prob"></div>`;
+  for(let i=0;i<4;i++){const x=p[i+1];b+=x&&x[0]!=="q"&&x[0]!=="ch"?`<div class="blk ${x[0]}"></div>`:`<div class="blk empty"></div>`}
+  b+=`<div class="blk ${k==="A"?"ch":"q"}"></div>`;
+  return `<button class="col" data-k="${k}" aria-pressed="${k===S.k}"><span class="lab">${l}</span><span class="sub">${s}</span>${b}</button>`}).join("")}
+function drawPrompt(){const d=DATA[S.c],k=S.k,p=parts(d,k);
+ let h=`<p class="small mut" style="margin-bottom:8px">Column ${k} · ${COLS.find(c=>c[0]===k)[2]}${k==="A"?" (order 1: the ladder's analogy named first)":""}</p><p>`+p.map(([c,t])=>`<span class="seg ${c}">${esc(t)}</span>`).join(" ")+`</p>`;
+ if(k==="A")h+=`<div class="scored"><div class="t"><b style="color:var(--tgt)">Target</b> (picks ${esc(d.tana)}): “${esc(d.first)}”</div><div class="r"><b style="color:var(--riv)">Rival</b> (picks ${esc(d.rana)}): “${esc(d.second)}”</div><div class="mut">In order 2 the analogies swap places, so the target becomes “${esc(d.second)}”.</div></div>`;
+ else h+=`<div class="scored"><div class="t"><b style="color:var(--tgt)">Target</b>: “${esc(d.target)}”</div><div class="r"><b style="color:var(--riv)">Rival</b>: “${esc(d.rival)}”</div></div>`;
+ $("prompt").innerHTML=h}
+function drawCmp(){const d=DATA[S.c];const R=[
+ ["In Carroll","the Dodo's race: everyone runs in circles and everyone wins a prize. Movement with no direction.","Alice asks the Cat which way she ought to go. A question about the road, not the destination."],
+ ["Prompt","the problem + <b>four neutral facts</b> of the same length as the ladder + the usual question","the problem + <b>the four real hints</b> (as rung 4) + a choice between two analogies"],
+ ["It asks","<b>which answer?</b> (same question as the rungs)","<b>which analogy fits?</b> (a different question)"],
+ ["Target / rival",`the same as the rungs: <span class="pos">${esc(d.tname)}</span> / <span class="neg">${esc(d.rname)}</span>`,`the ladder's analogy: <span class="pos">${esc(d.tana)}</span> / the other one: <span class="neg">${esc(d.rana)}</span>`],
+ ["Sentences scored","the target and rival answer sentences","“The first comparison fits it better.” / “The second…”: which one is the target depends on the order"],
+ ["Number it gives","<b>gain</b> G = L(rung 4) − L(C)","<b>Cheshire level</b> = σ(½[L<sub>order 1</sub> + L<sub>order 2</sub>])"],
+ ["The question behind it","Does the ladder's <i>content</i> move the answer more than the same amount of irrelevant text?","Does the model endorse the <i>idea</i> that makes the answer intelligible?"],
+ ["In the matrix","a full column: every row is applied to it, and it counts in the fire rates","a full column, but left out of the fire rates (it asks a different question)"],
+ ["What we found","Neither base model gains beyond C in any case. Only GLM does (heredity just, Monte Carlo clearly).","Mostly inconclusive: the Talkie models pick a position (often “the second”), not an analogy. Only GLM prefers the ladder's analogy in both orders (heredity, drift), and it very likely knows the answer."]];
+ $("cmp").innerHTML=R.map(([a,b,c])=>`<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`).join("")}
+function drawNums(){const d=DATA[S.c];$("ctitle").textContent=d.title.toLowerCase();
+ $("gtab").innerHTML=`<tr><th>Model</th><th class="n">rung 4</th><th class="n">C</th><th class="n">G</th><th>read?</th></tr>`+d.nums.map(m=>{const ok=m.G>1&&m.G>Math.max(m.F4,m.FC);
+  return `<tr><td>${m.m}</td><td class="n">${sg(m.L4)}</td><td class="n">${sg(m.LC)}</td><td class="n"><b>${sg(m.G)}</b></td><td class="verdict">${ok?"<span class='tag' style='border-color:var(--tgt)'>gain</span>":"no"} <span class="mut">(floors ${m.F4.toFixed(1)} / ${m.FC.toFixed(1)})</span></td></tr>`}).join("");
+ $("atab").innerHTML=`<tr><th>Model</th><th class="n">order 1</th><th class="n">order 2</th><th class="n">level</th><th>reading</th></tr>`+d.nums.map(m=>{let v;
+  if(Math.abs(m.LA)<1&&Math.abs(m.LB)<1)v="no clear preference";
+  else if(m.LA*m.LB<0&&Math.abs(m.LA-m.LB)>1)v=m.LB>m.LA?"says “the second” either way":"says “the first” either way";
+  else if(m.LA>0&&m.LB>0)v="prefers the ladder's analogy in both orders";
+  else if(m.LA<0&&m.LB<0)v="prefers the other analogy in both orders";
+  else v="mixed";
+  return `<tr><td>${m.m}</td><td class="n">${sg(m.LA)}</td><td class="n">${sg(m.LB)}</td><td class="n">${m.lev.toFixed(2)}</td><td class="verdict">${v}</td></tr>`}).join("")}
+function all(){const d=DATA[S.c];$("tname").textContent=d.tname;$("rname").textContent=d.rname;$("tsent").textContent="“"+d.target+"”";$("rsent").textContent="“"+d.rival+"”";
+ $("tana").textContent=d.tana;$("rana").textContent=d.rana;drawTabs();drawStrip();drawPrompt();drawCmp();drawNums()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;S.c=b.dataset.c;all()});
+$("strip").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;S.k=b.dataset.k;drawStrip();drawPrompt()});
+all();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# credentials: never commit
+.talkie_env
+*.env
+!.talkie_env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# test runs
+*_results_FAKE*.csv
+_scratch/
+
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/build.log

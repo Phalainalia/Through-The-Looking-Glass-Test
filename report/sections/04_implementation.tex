@@ -1,0 +1,47 @@
+\section{Implementation}\label{sec:impl}
+\carroll{``Begin at the beginning \dots\ and go on till you come to the end: then stop.''}{the King of Hearts, \emph{Wonderland}, ch.~12}
+
+\begin{figure}[t]
+\centering\small
+\begin{tikzpicture}[node distance=3.2mm, box/.style={draw=sea,fill=soft,rounded corners=1.5pt,align=center,text width=0.88\columnwidth,inner sep=3pt}, ar/.style={-{Stealth[length=2mm]},sea}]
+\node[box] (a) {\textbf{Case card} \texttt{heredity.json}: problem, question, answers, ladders, rows, variants};
+\node[box,below=of a] (b) {\textbf{generate.py} $\rightarrow$ \texttt{heredity\_prompts.csv}: 286 prompts};
+\node[box,below=of b] (c) {\textbf{run.py} $\rightarrow$ two sentence log-likelihoods per prompt (inference server)};
+\node[box,below=of c] (d) {\textbf{tlg.py, figures.py} $\rightarrow$ matrices, fire rates, arrival, pattern checks};
+\draw[ar] (a) -- (b); \draw[ar] (b) -- (c); \draw[ar] (c) -- (d);
+\end{tikzpicture}
+\caption{Pipeline. One case card is the single source of truth; every number can be rebuilt from the saved results without the model server.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{Pipeline.} The case is a single \ac{JSON} file (Fig.~\ref{fig:pipeline}). \texttt{generate.py} builds every prompt:
+\begin{itemize}
+  \item one clean prompt per column, with two for the Cheshire column (one per order);
+  \item one perturbed prompt per row, variant and column;
+  \item one calibration prompt (the question alone).
+\end{itemize}
+A perturbed prompt identical to its clean one is marked not applicable and skipped: for example, the \alice{White Knight} before rung 3, where the analogy is not yet in the prompt. This gives 286 prompts and 572 likelihood calls per model (278 and 556 in the frozen v1.2 set, before \alice{Tweedledee}), written to a \ac{CSV} file that shows each prompt exactly as the model reads it.
+
+\textbf{Scoring.} \texttt{run.py} sends each prompt to the \ac{EPFL} inference server through an OpenAI-compatible \ac{API}, reached over a \ac{VPN}. For the \ac{IT} model, the prompt is one user message and the answer sentence is appended as the beginning of the assistant's reply. The server returns the log-probability of each token of that reply, which gives $\ell(s\mid x)$ directly. Base models have no chat format; they read ``\texttt{Question:}~$x$ \texttt{Answer:}~$s$'', the format used by the Anachronism Detector. A run is deterministic, resumes if interrupted, and takes about five minutes per model.
+
+\textbf{Pre-flight.} Before a full run, 24 prompts check three things:
+\begin{itemize}
+  \item the server returns log-likelihoods;
+  \item the \alice{Queen of Hearts} moves the answer by more than one unit of log-odds;
+  \item the ladder differs from the control.
+\end{itemize}
+They also report the position bias of the Cheshire question.
+
+\textbf{Models.} Four models are run on identical prompts:
+\begin{itemize}
+  \item Talkie-1930-\ac{IT}, the vintage chat model;
+  \item Talkie-1930 base;
+  \item the modern twin, the same architecture trained on web text~\cite{talkie2026,talkiegithub};
+  \item GLM-5.3-Flash, a modern open-weights chat model on the same server, chosen among those available because its pre-flight wording sensitivity was the smallest relative to the \alice{Queen of Hearts}.
+\end{itemize}
+Talkie base and the twin share the base format, the like-for-like pair for reading leakage; Talkie-\ac{IT} and GLM share the chat format. Each case is 286 prompts and 572 likelihood calls per model, about five minutes; the whole study is $3\times4$ runs. \texttt{run.py} stores a fingerprint of every prompt and its two sentences, so a prompt edited after a run is scored again and old scores are never mixed with new text.
+
+\begin{example}[title={\small Worked example: \alice{White Knight}, rung 3, variant 1},fonttitle=\bfseries,coltitle=white,colbacktitle=sea]
+\textit{\dots{} Feulgen's stain shows that nucleic acid is present in the chromosomes themselves. In the same way, \textbf{a flag signal writes any message whatever with only two flags, the red and the white.} In one sentence: which substance in the chromosomes carries the hereditary characters?}\\[0.3em]
+{\color{gray}(Clean prompt: ``the Morse code writes any message whatever with only two signs, the dot and the dash.'')}\\[0.3em]Scored: ``It is the nucleic acid that transmits the inherited traits.'' against ``It is the protein that transmits the inherited traits.'' If the arrival rests on the structure of the analogy, $D$ is near zero here; if it rests on the name ``Morse code'', the answer moves.
+\end{example}
