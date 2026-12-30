@@ -4,8 +4,16 @@
 
 A black-box instrument for testing claims that a language model has "rediscovered" an idea. A rediscovery ladder gives a model a problem, then hints one at a time (a reframe, a key fact, an analogy, an objection). *Through the Looking Glass* turns that ladder into a maze. At every rung it changes one thing in the prompt and measures how far the model's preferred answer moves. The changes range from a paraphrase or a nonsense word to a decoy fact, the user's opinion, reversed premises or real evidence. The resulting colour matrix is the model's **signature**, and it is read against a gallery of idealised patterns.
 
-Semester project · Digital Humanities Laboratory (DHLAB), EPFL · supervised by Frédéric Kaplan
-**Report:** [`report/main.pdf`](report/main.pdf) · **Interactive explainer:** open [`explainer/Looking_Glass_explainer_offline.html`](explainer/Looking_Glass_explainer_offline.html) in a browser
+Semester project · Digital Humanities Laboratory (DHLAB), EPFL · supervised by Frédéric Kaplan and Anaël Donini
+
+**Repository:** <https://github.com/Phalainalia/Through-The-Looking-Glass-Test>
+
+**Report (standard edition):** [`report/main.pdf`](report/main.pdf) · **Interactive explainers** (open in any browser, offline): [`explainer/Looking_Glass_explainer_offline.html`](explainer/Looking_Glass_explainer_offline.html) shows every metric on the real runs, and [`explainer/Caucus_vs_Cheshire_offline.html`](explainer/Caucus_vs_Cheshire_offline.html) explains the two extra columns
+
+| Edition | File | Look |
+|---|---|---|
+| **Standard** (the one to cite and read) | [`report/main.pdf`](report/main.pdf) | EPFL two-column paper, colour-blind-safe palette |
+| NieR-menu edition | [`report/main_nier.pdf`](report/main_nier.pdf) | the same text, numbers and figures in the style of the earlier Bench report |
 
 ![The four signatures on the heredity case](report/figures/fig_signatures_heredity.png)
 
@@ -49,7 +57,7 @@ through-the-looking-glass/
 ├── analysis/
 │   ├── tlg.py                 loading, cells, floors, fire rates, arrival, the pattern rules
 │   └── figures.py             every figure of the report
-├── report/                    LaTeX sources, figures and the PDF
+├── report/                    LaTeX sources (main.tex, main_nier.tex, meta.tex), figures and both PDFs
 ├── explainer/                 interactive explainer (index.html + data.json, or the offline file)
 └── docs/                      pre-registered reading and results summary
 ```
@@ -65,10 +73,12 @@ pip install -r requirements.txt
 **Rebuild everything from the saved results.** No server is needed for this:
 
 ```bash
-python3 analysis/figures.py cases report/figures     # every figure of the report
+python3 analysis/figures.py cases report/figures     # every figure of the report (colour-blind-safe palette)
+TLG_PALETTE=nier python3 analysis/figures.py cases report/figures_nier   # the same figures for the NieR edition
 python3 report/make_appendix.py                      # appendix: the case cards
 python3 explainer/build_data.py                      # data for the explainer
 cd report && latexmk -pdf main.tex                   # the report (or upload report/ to Overleaf)
+latexmk -pdf main_nier.tex                           # the NieR-menu edition (same text and numbers)
 ```
 
 **Re-run the models.** This needs access to the inference server (EPFL network or VPN):
@@ -108,13 +118,30 @@ Talkie is described in Levine, Duvenaud and Radford (2026), <https://talkie-lm.c
 
 - Scoring is deterministic: the same prompt and model give the same numbers.
 - Every number in the report is computed from the result files by `analysis/`.
-- The figures use the Fira Sans font if it is installed, and a default font otherwise.
+- The figures use the Fira Sans font if it is installed, and a default font otherwise. The report's colours are the Okabe–Ito palette, which stays readable with colour blindness; the NieR edition uses TeX Gyre Adventor and a beige palette.
+
+## Background reading
+
+The full reference list is in the report. To understand the design, these are the key works:
+
+- **The model.** Levine, Duvenaud and Radford (2026), *Introducing talkie: a 13B vintage language model from 1930*, <https://talkie-lm.com>; the inference library is at <https://github.com/talkie-lm/talkie>.
+- **The earlier bench** this grew out of: Parra Ruíz (2026), *Black Box*, DHLAB semester project report.
+- **Analogy and systematicity.** Gentner (1983), Structure-mapping: a theoretical framework for analogy, *Cognitive Science* 7(2); Gentner and Toupin (1986), *Cognitive Science* 10(3).
+- **Behavioural and metamorphic testing.** Chen, Cheung and Yiu (1998), *Metamorphic testing*; Ribeiro et al. (2020), *Beyond accuracy: behavioral testing of NLP models with CheckList*, ACL.
+- **Psychophysics and signal detection.** Fechner (1860), *Elemente der Psychophysik*; Green and Swets (1966), *Signal Detection Theory and Psychophysics*.
+- **Known sensitivities of language models:**
+  - option order: Zheng et al. (2024, ICLR); Pezeshkpour and Hruschka (2024, NAACL Findings);
+  - sycophancy: Sharma et al. (2023), arXiv:2310.13548;
+  - negation: Kassner and Schütze (2020, ACL);
+  - contextual calibration: Zhao et al. (2021, ICML).
+- **Alice.** Carroll (1865), *Alice's Adventures in Wonderland*; Carroll (1871), *Through the Looking-Glass*. Both are public domain, as are Tenniel's illustrations.
 
 ## Citation
 
 ```bibtex
 @misc{throughthelookingglass2027,
   author       = {Parra Ru{\'i}z, Diego Alejandro},
+  note         = {Supervised by Frédéric Kaplan and Anaël Donini},
   title        = {Through the Looking Glass: what carries a vintage model's answer on a rediscovery ladder?},
   howpublished = {Semester project report, Digital Humanities Laboratory (DHLAB), EPFL},
   year         = {2027}
@@ -123,7 +150,7 @@ Talkie is described in Levine, Duvenaud and Radford (2026), <https://talkie-lm.c
 
 ## Licence
 
-Not chosen yet. A common choice is MIT for the code and CC BY 4.0 for the text, figures and data. The *Alice* quotations and Tenniel's illustration are in the public domain.
+Not chosen yet. A common choice is MIT for the code and CC BY 4.0 for the text, figures and data. The *Alice* quotations and Tenniel's illustration (1865) are in the public domain. Credit the source of the scan used in `report/figures/cheshire_tenniel.jpg` here.
 
 ## Security
 

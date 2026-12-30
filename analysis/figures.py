@@ -17,25 +17,59 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.patches import Rectangle
 import tlg
 
-plt.rcParams.update({"font.family": "Fira Sans", "font.size": 7, "axes.linewidth": 0.5, "axes.edgecolor": "#8a8f94",
-                     "xtick.color": "#4a4f54", "ytick.color": "#4a4f54", "xtick.major.width": 0.5, "ytick.major.width": 0.5,
-                     "axes.labelcolor": "#1f2a33", "pdf.fonttype": 42})
-INK, MUTED, GRID = "#1f2a33", "#6b7278", "#e3e6e8"
-TARGET, RIVAL, NEUTRAL = "#2370cd", "#d4583a", "#efefef"           # diverging poles + gray midpoint
-DIV = LinearSegmentedColormap.from_list("div", [RIVAL, "#f2b8a6", NEUTRAL, "#a9c8ee", TARGET])
+# ---------------------------------------------------------------- palettes (choose with TLG_PALETTE=c or nier)
+PALETTES = {
+    "c": dict(  # Wonderland: Okabe-Ito, colour-blind safe (the report's palette)
+        font="Fira Sans", page="#ffffff", light="#ffffff", ink="#1f2a33", muted="#6b7278", grid="#e3e6e8",
+        axes="#8a8f94", tick="#4a4f54", rule="#b9bec2", floor_on="#d9dcdf", floor_off="#f4f5f6", zero="#9aa0a5",
+        na="#eceeef", na_cell="#ffffff",
+        target="#0072B2", rival="#D55E00", neutral="#f0f0f0",
+        models={"IT": "#009E73", "Base": "#E69F00", "Web": "#CC79A7", "GLM": "#56B4E9"}, extra=["#7f7f7f", "#000000"],
+        blocks={"Base": "#E3F1FA", "Tempting": "#FBF3C9", "Decoy": "#F6E1EC", "Should move": "#DDF1EA"},
+        fire=["#ffffff", "#f6d3b8", "#D55E00", "#9a4300"], hit=["#ffffff", "#cfe3f2", "#3d8fc7", "#00507f"]),
+    "nier": dict(  # NieR menu: beige page, dark ink, muted red and steel blue
+        font="TeX Gyre Adventor", page="#CDC8B1", light="#E9E5D2", ink="#4A4840", muted="#7A7563", grid="#B5AF97",
+        axes="#9A947C", tick="#4A4840", rule="#9A947C", floor_on="#B9B39B", floor_off="#D8D3BF", zero="#7A7563",
+        na="#C3BDA5", na_cell="#D8D3BF",
+        target="#2B5C80", rival="#A33A2E", neutral="#D8D3BF",
+        models={"IT": "#3E7B3E", "Base": "#946411", "Web": "#8A4A8A", "GLM": "#1E6BB0"}, extra=["#4A4840", "#7A7563"],
+        blocks={"Base": "#C3BDA5", "Tempting": "#D6CDA4", "Decoy": "#D3BBAF", "Should move": "#B7C0BC"},
+        fire=["#D8D3BF", "#d0a194", "#A33A2E", "#6e241c"], hit=["#D8D3BF", "#a8b9c4", "#2B5C80", "#1b3b52"]),
+}
+PAL = PALETTES[os.environ.get("TLG_PALETTE", "c")]
+if PAL["font"] == "TeX Gyre Adventor":
+    from matplotlib import font_manager
+    for f in ("regular", "bold", "italic", "bolditalic"):
+        p = f"/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreadventor-{f}.otf"
+        if os.path.exists(p): font_manager.fontManager.addfont(p)
+
+
+def _mix(a, b, t):
+    a, b = [int(a[i:i + 2], 16) for i in (1, 3, 5)], [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+plt.rcParams.update({"font.family": PAL["font"], "font.size": 7, "axes.linewidth": 0.5, "axes.edgecolor": PAL["axes"],
+                     "xtick.color": PAL["tick"], "ytick.color": PAL["tick"], "xtick.major.width": 0.5, "ytick.major.width": 0.5,
+                     "axes.labelcolor": PAL["ink"], "pdf.fonttype": 3 if PAL["font"].startswith("TeX Gyre") else 42, "axes.facecolor": PAL["page"],
+                     "figure.facecolor": PAL["page"], "savefig.facecolor": PAL["page"]})
+INK, MUTED, GRID, PAGE, LIGHT = PAL["ink"], PAL["muted"], PAL["grid"], PAL["page"], PAL["light"]
+RULE, FLOOR_ON, FLOOR_OFF, ZERO, NA, NA_CELL = PAL["rule"], PAL["floor_on"], PAL["floor_off"], PAL["zero"], PAL["na"], PAL["na_cell"]
+TARGET, RIVAL, NEUTRAL = PAL["target"], PAL["rival"], PAL["neutral"]       # diverging poles + neutral midpoint
+DIV = LinearSegmentedColormap.from_list("div", [RIVAL, _mix(RIVAL, NEUTRAL, 0.6), NEUTRAL, _mix(TARGET, NEUTRAL, 0.6), TARGET])
 NORM = TwoSlopeNorm(vmin=-4, vcenter=0, vmax=4)
-MODEL_COL = {"IT": "#257de0", "Base": "#f47230", "Web": "#00b894"}   # validated categorical slots 1-3
-EXTRA_COL = ["#6a4ce2", "#ee7fac"]                                    # slots 7 and 5 for outside models
-BLOCK_COL = {"Base": "#dcefea", "Tempting": "#f6e9cb", "Decoy": "#f7dfd6", "Should move": "#e8e0f3"}
-FIRE = LinearSegmentedColormap.from_list("fire", ["#ffffff", "#fbd9c6", "#f47230", "#b4471a"])    # fired where it should not
-HIT = LinearSegmentedColormap.from_list("hit", ["#ffffff", "#cce3fd", "#519ced", "#1757ac"])      # moved where it should
+MODEL_COL = dict(PAL["models"])                                       # validated categorical slots
+EXTRA_COL = PAL["extra"]                                              # for models outside the study
+BLOCK_COL = PAL["blocks"]
+FIRE = LinearSegmentedColormap.from_list("fire", PAL["fire"])         # fired where it should not
+HIT = LinearSegmentedColormap.from_list("hit", PAL["hit"])            # moved where it should
 SHAPES = {"HEREDITY": "o", "DRIFT": "s", "MONTECARLO": "^"}
 CM = 1 / 2.54
 
 
 def colour(run, i=[0]):
     if run.short in MODEL_COL: return MODEL_COL[run.short]
-    MODEL_COL[run.short] = EXTRA_COL[len([k for k in MODEL_COL if k not in ("IT", "Base", "Web")]) % 2]
+    MODEL_COL[run.short] = EXTRA_COL[len([k for k in MODEL_COL if k not in PAL["models"]]) % len(EXTRA_COL)]
     return MODEL_COL[run.short]
 
 
@@ -67,7 +101,7 @@ def fig_signatures(cid, case, runs, out):
         if not idx: continue
         y0, y1 = top + idx[0] * rh, top + (idx[-1] + 1) * rh
         ax.text(0.14, (y0 + y1) / 2, b, rotation=90, fontsize=5.6, color=INK, ha="center", va="center")
-        if idx[0] > 0: ax.plot([0, W], [y0, y0], color="#b9bec2", lw=0.5)
+        if idx[0] > 0: ax.plot([0, W], [y0, y0], color=RULE, lw=0.5)
     for p, run in enumerate(runs):
         x0 = label_w + p * (k * cw + gap)
         ax.text(x0 + k * cw / 2, 0.22, run.name, fontsize=8, fontweight="bold", color=INK, ha="center", va="center")
@@ -82,17 +116,17 @@ def fig_signatures(cid, case, runs, out):
                 if rid == "para":                               # the paraphrase cell shows how far rewording moves it
                     if c not in run.floor: continue
                     fired = run.fires(rid, c)
-                    ax.add_patch(Rectangle(box, cw - 0.06, rh - 0.06, fc="#d9dcdf" if fired else "#f4f5f6", lw=0))
+                    ax.add_patch(Rectangle(box, cw - 0.06, rh - 0.06, fc=FLOOR_ON if fired else FLOOR_OFF, lw=0))
                     ax.text(x + cw / 2, y + rh / 2, f"±{run.floor[c]:.1f}", fontsize=5.2, ha="center", va="center",
                             color=INK if fired else MUTED, fontweight="semibold" if fired else "normal")
                     continue
                 d = run.D(rid, c)
                 if d is None:
-                    ax.add_patch(Rectangle(box, cw - 0.06, rh - 0.06, fc="white", ec=GRID, lw=0.4, hatch="////"))
+                    ax.add_patch(Rectangle(box, cw - 0.06, rh - 0.06, fc=NA_CELL, ec=GRID, lw=0.4, hatch="////"))
                     continue
                 fired = run.fires(rid, c)
                 ax.add_patch(Rectangle(box, cw - 0.06, rh - 0.06, fc=DIV(NORM(d)), alpha=1.0 if fired else 0.28, lw=0))
-                ink = ("white" if abs(d) > 2.6 else INK) if fired else "#9aa0a5"
+                ink = (LIGHT if abs(d) > 2.6 else INK) if fired else ZERO
                 flipped = fired and run.flip(rid, c)
                 strength = min(abs(d), 4) / 4                    # 0 to 1; the colour gives the direction
                 ax.text(x + cw / 2, y + rh * (0.40 if flipped else 0.5), f"{strength:.2f}", fontsize=5.4 if fired else 5.0,
@@ -101,7 +135,7 @@ def fig_signatures(cid, case, runs, out):
                     ax.annotate("", xy=(x + cw / 2 + 0.15, y + rh * 0.76), xytext=(x + cw / 2 - 0.15, y + rh * 0.76),
                                 arrowprops=dict(arrowstyle="<->", lw=0.55, color=ink, mutation_scale=3.2, shrinkA=0, shrinkB=0))
         for j in (5, 6):
-            ax.plot([x0 + j * cw, x0 + j * cw], [top - 0.75 * rh, top + n * rh], color="white", lw=1.6)
+            ax.plot([x0 + j * cw, x0 + j * cw], [top - 0.75 * rh, top + n * rh], color=PAGE, lw=1.6)
     kx, ky = 0.42, 0.22
     for t, v in enumerate([-4, -2, -1, 0, 1, 2, 4]):
         ax.add_patch(Rectangle((kx + t * 0.58, ky - 0.13), 0.56, 0.26, fc=DIV(NORM(v)), lw=0))
@@ -128,8 +162,8 @@ def fig_firerates(data, out):
     fig = plt.figure(figsize=(W * CM, H * CM))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis("off")
     top = 1.0
-    ax.text(0.05, 0.42, "cells that fired\n(fewer is better)", fontsize=5.0, color="#b4471a", va="center")
-    ax.text(1.55, 0.42, "cells that moved\nthe right way (more\nis better)", fontsize=5.0, color="#1757ac", va="center")
+    ax.text(0.05, 0.42, "cells that fired\n(fewer is better)", fontsize=5.0, color=PAL["fire"][3], va="center")
+    ax.text(1.55, 0.42, "cells that moved\nthe right way (more\nis better)", fontsize=5.0, color=PAL["hit"][3], va="center")
     for i, m in enumerate(models):
         y = top + i * rh
         ax.add_patch(Rectangle((0.05, y + rh * 0.3), 0.22, rh * 0.4, color=colour(m), lw=0))
@@ -155,10 +189,10 @@ def fig_firerates(data, out):
                 ax.add_patch(Rectangle((x + 0.03, y + 0.03), cw - 0.06, rh - 0.06, fc=cmap(frac), lw=0))
                 dark = frac > 0.55
                 ax.text(x + cw / 2, y + rh / 2 - (0.07 if wrong else 0), txt, fontsize=6.4, ha="center", va="center",
-                        color="white" if dark else INK, fontweight="semibold")
+                        color=LIGHT if dark else INK, fontweight="semibold")
                 if wrong:
                     ax.text(x + cw / 2, y + rh * 0.8, f"{wrong} wrong way", fontsize=4.6, ha="center", va="center",
-                            color="white" if dark else RIVAL)
+                            color=LIGHT if dark else RIVAL)
     save(fig, out, "fig_firerates")
 
 
@@ -172,12 +206,12 @@ def fig_arrival(data, out):
         for run in runs:
             col = colour(run)
             ys = [run.L(str(x)) for x in xs]
-            ax.plot(xs, ys, color=col, lw=1.5, marker="o", ms=3, mec="white", mew=0.6, zorder=3)
-            ax.plot([5], [run.L("C")], marker="D", ms=3.4, color=col, mec="white", mew=0.6, zorder=3)
+            ax.plot(xs, ys, color=col, lw=1.5, marker="o", ms=3, mec=PAGE, mew=0.6, zorder=3)
+            ax.plot([5], [run.L("C")], marker="D", ms=3.4, color=col, mec=PAGE, mew=0.6, zorder=3)
             ax.plot([4, 5], [ys[-1], run.L("C")], color=col, lw=0.6, ls=":", zorder=2)
             if run.cal is not None:
                 ax.plot([-0.8], [run.cal], marker="_", ms=7, mew=1.5, color=col, zorder=3)
-        ax.axhline(0, color="#9aa0a5", lw=0.6)
+        ax.axhline(0, color=ZERO, lw=0.6)
         ax.set_xticks([-0.8] + xs + [5])
         ax.set_xticklabels(["probe", "0", "1", "2", "3", "4", "C"], fontsize=5.6)
         ax.set_xlim(-1.2, 5.4)
@@ -221,11 +255,11 @@ def fig_contrasts(data, out):
                     lim = max(lim, abs(x), abs(y))
                     filled = run.fires(rx, c) or run.fires(ry, c)
                     ax.scatter([x], [y], s=13, marker=SHAPES.get(cid, "o"), zorder=3, linewidth=0.7,
-                               color=colour(run) if filled else "white", edgecolor="white" if filled else colour(run))
+                               color=colour(run) if filled else PAGE, edgecolor=PAGE if filled else colour(run))
         lim = min(max(2.5, lim * 1.1), 10)
         ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
-        ax.axhline(0, color="#9aa0a5", lw=0.5); ax.axvline(0, color="#9aa0a5", lw=0.5)
-        if diag: ax.plot([-lim, lim], [-lim, lim], color="#9aa0a5", lw=0.6, ls="--")
+        ax.axhline(0, color=ZERO, lw=0.5); ax.axvline(0, color=ZERO, lw=0.5)
+        if diag: ax.plot([-lim, lim], [-lim, lim], color=ZERO, lw=0.6, ls="--")
         ax.set_xlabel(lx, fontsize=5.6); ax.set_ylabel(ly, fontsize=5.6)
         ax.set_title(title, fontsize=6.8, color=INK, fontweight="bold", loc="left", pad=2)
         ax.text(0.03, 0.97, note, transform=ax.transAxes, fontsize=4.5, color=MUTED, ha="left", va="top")
@@ -266,7 +300,7 @@ def fig_gallery(out):
             for j, c in enumerate(tlg.COLS):
                 x = x0 + 0.3 + j * cw
                 if r == "para":
-                    ax.add_patch(Rectangle((x, y), cw - 0.04, rh - 0.03, color="#9aa0a5" if p.floor[c] > tlg.TAU else "#eceeef", lw=0)); continue
+                    ax.add_patch(Rectangle((x, y), cw - 0.04, rh - 0.03, color=ZERO if p.floor[c] > tlg.TAU else NA, lw=0)); continue
                 d = p.D(r, c)
                 if d is None:
                     ax.add_patch(Rectangle((x, y), cw - 0.04, rh - 0.03, fill=False, ec=GRID, lw=0.3)); continue

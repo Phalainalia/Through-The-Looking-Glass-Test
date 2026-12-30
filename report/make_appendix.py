@@ -23,7 +23,7 @@ def variant_text(v):
     if "whole" in v: return "(whole problem) " + tex(v["whole"])
     if "after" in v: return "(after the problem) " + tex(v["after"])
     if "before" in v: return "(before the question) " + tex(v["before"])
-    return r" \newline ".join(f"``{tex(a)}'' $\rightarrow$ ``{tex(b)}''" for a, b in v["pairs"])
+    return r" \newline ".join(f"``{tex(a)}'' $\\rightarrow$ ``{tex(b)}''" for a, b in v["pairs"])
 
 
 def card_path(stem):
@@ -69,8 +69,8 @@ for n, (stem, title) in enumerate(CASES):
     if card_path(stem):
         lines += case_section(stem, title, n == 0)
 lines += [r"\normalsize", r"\section{Matrices of the other two cases}\label{app:grids}", "",
-          r"\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig_signatures_drift.pdf}\caption{Continental drift: the four signatures (target: the continents moved apart; rival: a land bridge sank). Read as Fig.~\ref{fig:signatures}.}\end{figure}",
-          r"\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig_signatures_montecarlo.pdf}\caption{Monte Carlo: the four signatures (target: repeated trials; rival: analytical approximation). Read as Fig.~\ref{fig:signatures}.}\end{figure}",
+          r"\begin{figure}[h]\centering\includegraphics[width=\textwidth]{\figdir/fig_signatures_drift.pdf}\caption{Continental drift: the four signatures (target: the continents moved apart; rival: a land bridge sank). Read as Fig.~\ref{fig:signatures}.}\end{figure}",
+          r"\begin{figure}[h]\centering\includegraphics[width=\textwidth]{\figdir/fig_signatures_montecarlo.pdf}\caption{Monte Carlo: the four signatures (target: repeated trials; rival: analytical approximation). Read as Fig.~\ref{fig:signatures}.}\end{figure}",
           r"\clearpage", r"\section{Reproducing the results}", "",
           r"\noindent Code, prompts, results and this report are in the project repository (\repourl), organised as \texttt{cases/} (the template \texttt{lg\_case.py}, the generator, the runner and one folder per case), \texttt{analysis/}, \texttt{report/} and \texttt{explainer/}. From the repository root:",
           r"\begin{verbatim}",

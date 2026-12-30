@@ -1,0 +1,145 @@
+% Through the Looking Glass · DHLAB semester project report · NieR-menu edition
+% Same sections, figures and numbers as main.tex; only the look changes (beige page, menu tabs, dark bars).
+% Compile with pdflatex + bibtex (latexmk -pdf main_nier.tex). Figures come from figures_nier/
+% (regenerate with: TLG_PALETTE=nier python3 analysis/figures.py cases report/figures_nier).
+\documentclass[a4paper,10pt,twocolumn]{article}
+
+\input{meta}
+\newcommand{\figdir}{figures_nier}
+
+\usepackage[a4paper,margin=1.75cm,columnsep=0.7cm,bottom=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgadventor}                 % geometric sans, close to Century Gothic
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{courier}                    % typewriter text
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[normalem]{ulem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{fancyhdr}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[nolist,nohyperlinks]{acronym}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- the NieR palette (taken from the Bench report)
+\definecolor{nierbg}{HTML}{CDC8B1}      % page
+\definecolor{ink}{HTML}{4A4840}         % text
+\definecolor{nierdark}{HTML}{4B4A42}    % bars and title strips
+\definecolor{nierlight}{HTML}{E9E5D2}   % text on dark
+\definecolor{nierfill}{HTML}{D8D3BF}    % boxes
+\definecolor{nierfill2}{HTML}{C3BDA5}   % inactive tabs, table rows
+\definecolor{nierred}{HTML}{A33A2E}     % accent
+\definecolor{niermuted}{HTML}{7A7563}
+\definecolor{nierline}{HTML}{9A947C}
+% names used inside the sections, mapped to the NieR palette
+\colorlet{epflred}{nierred}
+\colorlet{sea}{nierdark}
+\colorlet{soft}{nierfill}
+\definecolor{blockbase}{HTML}{C3BDA5}
+\definecolor{blocktempt}{HTML}{D6CDA4}
+\definecolor{blockdecoy}{HTML}{D3BBAF}
+\definecolor{blockmove}{HTML}{B7C0BC}
+\pagecolor{nierbg}
+\AtBeginDocument{\color{ink}}
+
+% ---------- small helpers
+\newcommand{\spaced}[2][160]{\textls[#1]{#2}}
+\newcommand{\dashline}[1][\linewidth]{\tikz\draw[niermuted,dash pattern=on 2.2pt off 1.6pt,line width=0.45pt](0,0)--(#1,0);}
+\newcommand{\nierredline}[1][\linewidth]{\tikz\draw[nierred,dash pattern=on 1.4pt off 1.2pt,line width=0.5pt](0,0)--(#1,0);}
+
+% ---------- headings: dark bar with a red tick for sections, red spaced capitals for subsections
+\newif\ifnierappendix
+\makeatletter\g@addto@macro\appendix{\nierappendixtrue}\makeatother
+\newcommand{\niernum}{\ifnierappendix\thesection\else\ifnum\value{section}<10 0\fi\arabic{section}\fi}
+\newcommand{\nierbar}[2]{%
+  \noindent\colorbox{nierdark}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\vspace{2pt}%
+  {\color{nierred}\rule[-0.25em]{3.5pt}{1.05em}}\hspace{7pt}{\color{nierlight}\spaced[150]{\MakeUppercase{#1\ifx\relax#1\relax\else\quad\fi #2}}}\vspace{2pt}}}}
+\titleformat{\section}{\normalfont\normalsize}{}{0pt}{\nierbar{\niernum}}
+\titleformat{name=\section,numberless}{\normalfont\normalsize}{}{0pt}{\nierbar{}}
+\newcommand{\niersub}[1]{\spaced[180]{\MakeUppercase{#1}}}
+\titleformat{\subsection}{\normalfont\footnotesize\bfseries\color{nierred}}{\spaced[180]{\thesubsection}}{1em}{\raggedright\hyphenpenalty=10000\niersub}[\vspace{-1.0ex}\nierredline]
+\titleformat{name=\subsection,numberless}{\normalfont\footnotesize\bfseries\color{nierred}}{}{0pt}{\niersub}[\vspace{-1.0ex}\nierredline]
+\titleformat{\paragraph}[runin]{\normalfont\small\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.7em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.45em}
+\titlespacing*{\paragraph}{0pt}{0.5em}{0.6em}
+
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label={\color{nierred}\rule[0.18em]{0.36em}{0.36em}}}
+\setlength{\parskip}{0.25em}
+\DeclareCaptionFont{nierred}{\color{nierred}}
+\captionsetup{labelfont={bf,nierred},labelsep=quad}
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{2}\setcounter{totalnumber}{5}
+\arrayrulecolor{nierline}
+\makeatletter\renewcommand{\verbatim@font}{\ttfamily\scriptsize}\makeatother
+
+% ---------- boxes: light fill, dashed red frame, dark title strip
+\newtcolorbox{example}[1][]{enhanced,colback=nierfill,colframe=nierred,frame hidden,
+  borderline={0.6pt}{0pt}{nierred,dashed},arc=0pt,left=5pt,right=5pt,top=4pt,bottom=4pt,
+  fontupper=\small,coltitle=nierlight,colbacktitle=nierdark,fonttitle=\small\bfseries,#1}
+\newcommand{\alice}[1]{\textsc{#1}}
+\newcommand{\pending}[1]{\textcolor{nierred}{[#1]}}
+\newcommand{\fix}[1]{\textcolor{nierred}{\textbf{[FIX: #1]}}}
+\newcommand{\carroll}[2]{\par\noindent\hfill\begin{minipage}{0.84\columnwidth}\raggedleft\small\itshape\color{niermuted}#1\par\vspace{0.1em}\upshape\footnotesize --- #2\end{minipage}\par\vspace{0.55em}}
+
+% ---------- footer: dashed rule, running title in red, page number
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\parbox{\textwidth}{\dashline[\textwidth]\\[1pt]\scriptsize{\color{nierred}\spaced{THROUGH THE LOOKING GLASS}}\quad{\color{niermuted}\spaced{WHAT CARRIES A VINTAGE MODEL'S ANSWER}}\hfill{\color{niermuted}\spaced{PAGE}~\thepage}}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[L]{\parbox{\textwidth}{\dashline[\textwidth]\\[1pt]\scriptsize{\color{nierred}\spaced{THROUGH THE LOOKING GLASS}}\quad{\color{niermuted}\spaced{WHAT CARRIES A VINTAGE MODEL'S ANSWER}}\hfill{\color{niermuted}\spaced{PAGE}~\thepage}}}}
+
+% ---------- the menu tabs at the top of the first page
+\newlength{\tabw}
+\newcommand{\niertab}[2]{% #1 = 1 for the active tab
+  \ifnum#1=1\colorbox{nierdark}{\makebox[\dimexpr\tabw-2\fboxsep\relax][l]{\fontsize{6.2}{7}\selectfont\color{nierlight}\spaced[70]{#2}}}%
+  \else\colorbox{nierfill2}{\makebox[\dimexpr\tabw-2\fboxsep\relax][l]{\fontsize{6.2}{7}\selectfont\color{ink}\spaced[70]{#2}}}\fi}
+
+\begin{document}
+\input{sections/acronyms}
+
+\twocolumn[{%
+\setlength{\fboxsep}{3pt}\setlength{\tabw}{\dimexpr(\textwidth-12pt)/7\relax}%
+\noindent\includegraphics[height=0.75cm]{figures/Logo_EPFL.pdf}\hfill
+{\scriptsize\color{niermuted}\spaced{DIGITAL HUMANITIES LABORATORY (DHLAB) · SEMESTER PROJECT}}\par\vspace{0.9em}
+\noindent\setlength{\fboxsep}{3pt}%
+\niertab{1}{01 INTRODUCTION}\hfill\niertab{0}{02 BACKGROUND}\hfill\niertab{0}{03 DESIGN}\hfill\niertab{0}{04 IMPLEMENTATION}\hfill%
+\niertab{0}{05 EVALUATION}\hfill\niertab{0}{06 DISCUSSION}\hfill\niertab{0}{07 CONCLUSION}\par\vspace{1pt}
+\noindent\dashline[\textwidth]\par\vspace{1.1em}
+\noindent{\fontsize{30}{33}\selectfont\color{ink}\spaced[60]{THROUGH THE LOOKING GLASS}}\par\vspace{0.35em}
+\noindent{\footnotesize\color{ink}\spaced[180]{WHAT CARRIES A VINTAGE MODEL'S ANSWER ON A REDISCOVERY LADDER?}\quad{\color{niermuted}·}\quad\spaced[180]{SEMESTER REPORT}}\par\vspace{0.3em}
+\noindent{\footnotesize\color{niermuted}\reportdate\quad·\quad Author: \reportauthor\quad·\quad Supervision: \reportsupervisor}\par\vspace{0.5em}
+\noindent{\color{nierred}\rule{2.8cm}{3pt}}\par\vspace{0.9em}
+\begin{tcolorbox}[enhanced,colback=nierfill,frame hidden,borderline={0.6pt}{0pt}{nierred,dashed},arc=0pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  title={\spaced[220]{ABSTRACT}},coltitle=nierlight,colbacktitle=nierdark,fonttitle=\small]
+\small\renewcommand{\textbf}[1]{}\renewcommand{\;}{\ignorespaces}\input{sections/00_abstract}
+\end{tcolorbox}\par\vspace{0.8em}
+}]
+
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_design}
+\input{sections/04_implementation}
+\input{sections/05_evaluation}
+\input{sections/06_discussion}
+\input{sections/07_endmatter}
+
+\small
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+
+\onecolumn
+\appendix
+\input{sections/appendix}
+\end{document}

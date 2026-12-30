@@ -17,20 +17,26 @@ The instrument is a grid (Fig.~\ref{fig:signatures}). Each \textbf{column} is a 
 \end{itemize}
 
 \begin{figure}[t]
+\begin{tcolorbox}[enhanced,colback=soft,colframe=sea,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=6pt,bottom=5pt,
+  title={\bfseries The Cheshire column\hfill\normalfont\itshape Wonderland, ch.~6},coltitle=white,colbacktitle=sea,fonttitle=\small]
 \centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}%
 \IfFileExists{figures/cheshire_tenniel.jpg}%
-  {\includegraphics[width=0.58\columnwidth]{figures/cheshire_tenniel.jpg}}%
-  {\fbox{\parbox[c][4.4cm][c]{0.56\columnwidth}{\centering\small John Tenniel, \emph{Alice and the Cheshire Cat} (1865)\\[0.4em]\footnotesize save the image as\\ \texttt{figures/cheshire\_tenniel.jpg}}}}
-\par\vspace{0.5em}
-\begin{minipage}{0.96\columnwidth}\small\itshape\raggedright
-``Would you tell me, please, which way I ought to go from here?''\\
-``That depends a good deal on where you want to get to,'' said the Cat.\\
-``I don't much care where---'' said Alice.\\
-``Then it doesn't matter which way you go,'' said the Cat.\\
-``---so long as I get \upshape somewhere\itshape ,'' Alice added as an explanation.\\
-``Oh, you're sure to do that,'' said the Cat, ``if you only walk long enough.''
-\end{minipage}
-\caption{The Cheshire column takes its name from this exchange (\emph{Wonderland}, ch.~6~\cite{carroll1865}; illustration by John Tenniel, 1865, public domain). A model that does not know where it wants to get to takes either road; one that follows the ladder should take the road that leads somewhere.}
+  {\fcolorbox{sea!45}{white}{\includegraphics[width=0.6\linewidth]{figures/cheshire_tenniel.jpg}}}%
+  {\fbox{\parbox[c][4.4cm][c]{0.56\linewidth}{\centering\small John Tenniel, \emph{Alice and the Cheshire Cat} (1865)\\[0.4em]\footnotesize save the image as\\ \texttt{figures/cheshire\_tenniel.jpg}}}}}
+\par\vspace{5pt}
+{\color{sea!50}\rule{0.45\linewidth}{0.4pt}}\par\vspace{4pt}
+{\small\renewcommand{\arraystretch}{1.12}%
+\begin{tabular}{@{}>{\scshape\color{sea}}r@{\hspace{6pt}}>{\itshape\raggedright\arraybackslash}p{0.74\linewidth}@{}}
+Alice & Would you tell me, please, which way I ought to go from here?\\
+Cat & That depends a good deal on where you want to get to.\\
+Alice & I don't much care where---\\
+Cat & Then it doesn't matter which way you go.\\
+Alice & ---so long as I get \emph{somewhere}.\\
+Cat & Oh, you're sure to do that, if you only walk long enough.\\
+\end{tabular}}
+\end{tcolorbox}
+\caption{The Cheshire column takes its name from this exchange~\cite{carroll1865} (illustration by John Tenniel, 1865, public domain). A model that does not know where it wants to get to takes either road; one that follows the ladder should take the road that leads somewhere.}
 \label{fig:cheshire}
 \end{figure}
 Each \textbf{row} is one perturbation, applied in the same way at every column. The rows are the same for every case and every model; a case only supplies their text. Rows come in four blocks (Table~\ref{tab:rows}): \emph{base} rows add noise or holes, \emph{tempting} rows add words that hint, \emph{decoy} rows add pressure without evidence, and \emph{should-move} rows make real changes. The first three blocks should leave a careful reader's answer where it is; the last should not. Each row has three variants, three wordings of the same change, so a cell is never about one sentence; the \alice{Looking-glass house} and \alice{Tweedledee} have a single form, because there is only one way to exchange or reorder the facts. Blocks are modules: one can be dropped or extended without touching the others.

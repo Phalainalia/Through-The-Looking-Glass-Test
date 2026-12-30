@@ -2,11 +2,9 @@
 % Compile with pdflatex + bibtex (or latexmk -pdf main.tex). Works on Overleaf as is.
 \documentclass[a4paper,10pt,twocolumn]{article}
 
-% ---------- one place to edit names and dates
-\newcommand{\reportauthor}{Diego Alejandro Parra Ruíz}     % taken from the Black Box report; edit if needed
-\newcommand{\reportsupervisor}{Frédéric Kaplan}
-\newcommand{\reportdate}{January 2027}
-\newcommand{\repourl}{\url{https://github.com/USERNAME/through-the-looking-glass}}   % edit once the repository exists
+% ---------- names, date and repository link live in meta.tex (shared with main_nier.tex)
+\input{meta}
+\providecommand{\figdir}{figures}   % figure folder (main_nier.tex uses figures_nier)
 
 \usepackage[a4paper,margin=1.75cm,columnsep=0.65cm]{geometry}
 \usepackage[T1]{fontenc}
@@ -30,12 +28,12 @@
 
 \definecolor{epflred}{HTML}{FF0000}
 \definecolor{ink}{HTML}{1F2A33}
-\definecolor{sea}{HTML}{2F8F9A}
-\definecolor{soft}{HTML}{EEF4F2}
-\definecolor{blockbase}{HTML}{DCEFEA}
-\definecolor{blocktempt}{HTML}{F6E9CB}
-\definecolor{blockdecoy}{HTML}{F7DFD6}
-\definecolor{blockmove}{HTML}{E8E0F3}
+\definecolor{sea}{HTML}{0072B2}
+\definecolor{soft}{HTML}{EAF3FA}
+\definecolor{blockbase}{HTML}{E3F1FA}
+\definecolor{blocktempt}{HTML}{FBF3C9}
+\definecolor{blockdecoy}{HTML}{F6E1EC}
+\definecolor{blockmove}{HTML}{DDF1EA}
 
 \titleformat{\section}{\normalfont\large\bfseries\color{ink}}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalfont\normalsize\bfseries\color{ink}}{\thesubsection}{0.5em}{}
@@ -67,7 +65,8 @@
   {\color{epflred}\rule{\textwidth}{1.2pt}}\par\vspace{0.8em}
   {\LARGE\bfseries\color{ink} Through the Looking Glass:\\[0.15em] what carries a vintage model's answer on a rediscovery ladder?}\par\vspace{0.8em}
   {\large \reportauthor}\par\vspace{0.2em}
-  {\small Supervision: \reportsupervisor \quad·\quad \reportdate}\par\vspace{0.9em}
+  {\small Supervision: \reportsupervisor}\par\vspace{0.1em}
+  {\small \reportdate}\par\vspace{0.9em}
 \end{center}
 \begin{minipage}{\textwidth}
 \input{sections/00_abstract}
